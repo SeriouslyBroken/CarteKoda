@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap");
+
 /* ============================================================
    Charte graphique accessible — KODA / Zéro Déchets en Rade de Brest
    ACC-1 : texte >= 18px, fort contraste
@@ -7,28 +9,39 @@
    ============================================================ */
 
 :root {
-  /* Couleurs : thème océan, fort contraste */
-  --bleu-fonce: #0b3d5c;   /* texte principal sur fond clair */
-  --bleu: #15708f;
-  --bleu-clair: #eaf4f8;
-  --sable: #fdf3e3;
-  --accent: #e08a00;       /* orange sable, accent CTA */
-  --accent-fonce: #9a5b00;
-  --vert: #1e7a4f;
-  --rouge: #b3261e;
-  --fond: #ffffff;
-  --fond-alt: #f4f8fa;
-  --bordure: #c9d8e0;
+  /* Palette « carte marine » : papier, encre, balise, algue */
+  --papier: #f6f1e7;        /* fond de page, comme une carte marine */
+  --papier-fonce: #e9dfcb;
+  --encre: #13263b;         /* texte : contraste 13:1 sur le papier */
+  --encre-douce: #3c4f63;
+  --balise: #b8400c;        /* orange balise : boutons (blanc dessus 5,6:1) */
+  --balise-vif: #e2571c;
+  --algue: #2d6a4c;
+  --rouge: #a5281b;
+  --blanc: #fffdf8;
 
-  /* Typographie : taille minimale 18px (ACC-1) */
+  /* anciens noms gardés pour les autres pages */
+  --bleu-fonce: var(--encre);
+  --bleu: #1f5675;
+  --bleu-clair: #e4edf0;
+  --sable: #f1e6cf;
+  --accent: var(--balise);
+  --accent-fonce: #8c2f07;
+  --vert: var(--algue);
+  --fond: var(--papier);
+  --fond-alt: #efe7d6;
+  --bordure: #cdbfa3;
+
+  /* Typographie : 18 px minimum (ACC-1). Atkinson Hyperlegible a été
+     dessinée pour les personnes malvoyantes : parfait pour Jeannine. */
   --taille-base: 18px;
   --taille-titre: 2rem;
-  --taille-grand-titre: 2.6rem;
-  --police: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --taille-grand-titre: 3rem;
+  --police: "Atkinson Hyperlegible", Verdana, sans-serif;
+  --police-titre: "Bricolage Grotesque", "Atkinson Hyperlegible", sans-serif;
 
-  /* Boutons larges (ACC-2) */
-  --hauteur-bouton: 52px;
-  --rayon: 10px;
+  --hauteur-bouton: 54px;
+  --rayon: 4px;
 }
 
 /* ---------- Base ---------- */
@@ -41,8 +54,8 @@ body {
   font-family: var(--police);
   font-size: var(--taille-base);
   line-height: 1.6;
-  color: var(--bleu-fonce);
-  background: var(--fond);
+  color: var(--encre);
+  background: var(--papier);
 }
 
 img { max-width: 100%; height: auto; }
@@ -59,7 +72,7 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 0.6em; }
+h1, h2, h3 { font-family: var(--police-titre); line-height: 1.15; margin: 0 0 0.6em; letter-spacing: -0.01em; }
 h1 { font-size: var(--taille-grand-titre); }
 h2 { font-size: var(--taille-titre); }
 h3 { font-size: 1.35rem; }
@@ -76,65 +89,54 @@ h3 { font-size: 1.35rem; }
 
 /* ---------- En-tête et menu commun (ACC-5) ---------- */
 .entete {
-  background: var(--bleu-fonce);
-  color: #fff;
+  background: var(--papier);
+  color: var(--encre);
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  border-bottom: 3px solid var(--encre);
 }
-
 .entete-interieur {
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0.6rem 1rem;
+  padding: 0.5rem 1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
 }
-
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--police-titre);
   font-size: 1.3rem;
-  font-weight: 700;
-  color: #fff;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--encre);
   text-decoration: none;
   margin-right: auto;
 }
-.logo span { color: #ffd166; }
-
-.nav-principal ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
+.logo small { display: block; font-family: var(--police); font-weight: 400; font-size: 0.85rem; color: var(--encre-douce); }
+.logo svg { flex: none; }
+.nav-principal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem; }
 .nav-principal a {
-  display: inline-block;
-  color: #fff;
-  text-decoration: none;
-  font-weight: 600;
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--rayon);
-  min-height: var(--hauteur-bouton);
   display: inline-flex;
   align-items: center;
+  min-height: var(--hauteur-bouton);
+  padding: 0 0.9rem;
+  color: var(--encre);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 5px solid transparent;
 }
-
-.nav-principal a:hover { background: rgba(255,255,255,0.15); }
-
-.nav-principal a.actif {
-  background: var(--accent);
-  color: var(--bleu-fonce);
-}
+.nav-principal a:hover { border-bottom-color: var(--papier-fonce); }
+.nav-principal a.actif { border-bottom-color: var(--balise-vif); }
 
 /* ---------- Pied de page ---------- */
 .pied {
-  background: var(--bleu-fonce);
-  color: #dceef5;
+  background: var(--encre);
+  color: #e9e2d3;
   padding: 2rem 1rem;
   margin-top: 3rem;
 }
@@ -146,7 +148,7 @@ h3 { font-size: 1.35rem; }
   gap: 1.5rem;
   justify-content: space-between;
 }
-.pied a { color: #ffd166; }
+.pied a { color: #ffc89e; }
 .pied h3 { color: #fff; font-size: 1.15rem; }
 
 /* ---------- Boutons (ACC-2 : larges, texte explicite) ---------- */
@@ -166,14 +168,15 @@ h3 { font-size: 1.35rem; }
   cursor: pointer;
 }
 
-.btn-primaire { background: var(--accent); color: var(--bleu-fonce); }
+.btn-primaire { background: var(--balise); color: #fff; box-shadow: 4px 4px 0 var(--encre); }
 .btn-primaire:hover { background: var(--accent-fonce); color: #fff; }
+.btn-primaire:active, .btn-secondaire:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--encre); }
 
-.btn-secondaire { background: var(--bleu); color: #fff; }
-.btn-secondaire:hover { background: var(--bleu-fonce); }
+.btn-secondaire { background: var(--encre); color: #fff; box-shadow: 4px 4px 0 var(--balise-vif); }
+.btn-secondaire:hover { background: #0a1726; }
 
-.btn-contour { background: #fff; color: var(--bleu-fonce); border-color: var(--bleu-fonce); }
-.btn-contour:hover { background: var(--bleu-clair); }
+.btn-contour { background: transparent; color: var(--encre); border-color: var(--encre); }
+.btn-contour:hover { background: var(--papier-fonce); }
 
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -185,8 +188,8 @@ h3 { font-size: 1.35rem; }
 }
 
 .carte {
-  background: #fff;
-  border: 2px solid var(--bordure);
+  background: var(--blanc);
+  border: 2px solid var(--encre);
   border-radius: var(--rayon);
   padding: 1.2rem;
 }
@@ -203,19 +206,6 @@ h3 { font-size: 1.35rem; }
 }
 .carte-stat .label { font-size: 1rem; color: #3d5568; }
 
-/* ---------- Héros ---------- */
-.heros {
-  background: linear-gradient(135deg, var(--bleu-fonce) 0%, var(--bleu) 100%);
-  color: #fff;
-  padding: 3rem 1rem;
-  text-align: center;
-}
-.heros h1 { color: #fff; margin-bottom: 0.4em; }
-.heros p { font-size: 1.2rem; max-width: 700px; margin: 0 auto 1.5em; }
-.heros .actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
-.heros .btn-primaire { background: var(--accent); color: var(--bleu-fonce); }
-.heros .btn-contour { background: transparent; color: #fff; border-color: #fff; }
-
 /* ---------- Étapes « comment ça marche » ---------- */
 .etapes {
   display: grid;
@@ -224,34 +214,32 @@ h3 { font-size: 1.35rem; }
   counter-reset: etape;
 }
 .etape {
-  background: var(--sable);
+  background: var(--blanc);
+  border-top: 3px solid var(--encre);
   border-radius: var(--rayon);
   padding: 1.2rem;
   position: relative;
 }
 .etape::before {
   counter-increment: etape;
-  content: counter(etape);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  background: var(--bleu-fonce);
-  color: #fff;
-  border-radius: 50%;
-  font-weight: 700;
-  margin-bottom: 0.6rem;
+  content: counter(etape, decimal-leading-zero);
+  display: block;
+  font-family: var(--police-titre);
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--balise);
+  line-height: 1;
+  margin-bottom: 0.4rem;
 }
 
 /* ---------- Tableau / liste des collectes ---------- */
 .liste-collectes { display: grid; gap: 1.2rem; }
 
 .collecte {
-  border: 2px solid var(--bordure);
+  border: 2px solid var(--encre);
   border-radius: var(--rayon);
   padding: 1.2rem;
-  background: #fff;
+  background: var(--blanc);
 }
 .collecte.pleine { background: var(--fond-alt); }
 
@@ -373,9 +361,120 @@ h3 { font-size: 1.35rem; }
 /* ---------- Responsive ---------- */
 @media (max-width: 700px) {
   :root { --taille-base: 18px; }
-  .heros { padding: 2rem 1rem; }
-  .heros h1 { font-size: 1.9rem; }
   .nav-principal ul { width: 100%; }
   .nav-principal a { flex: 1 1 auto; justify-content: center; text-align: center; }
   #carte { height: 360px; }
+}
+
+/* ============================================================
+   Page d'accueil
+   ============================================================ */
+.une {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 2.5rem;
+  align-items: end;
+  padding: 2.5rem 0 1rem;
+}
+.reperes {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+  margin: 0 0 0.8rem;
+}
+.une h1 {
+  font-size: clamp(2.3rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.02;
+  margin-bottom: 0.5em;
+}
+.une h1 em { font-style: normal; color: var(--balise); }
+.une .chapeau { font-size: 1.2rem; max-width: 34ch; }
+.une .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.6rem; }
+
+/* Ticket « prochaine sortie » */
+.ticket {
+  background: var(--blanc);
+  border: 2px solid var(--encre);
+  box-shadow: 8px 8px 0 var(--encre);
+  position: relative;
+}
+.ticket-haut {
+  background: var(--encre);
+  color: var(--papier);
+  padding: 0.5rem 1.1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ticket-corps { padding: 1.1rem 1.2rem 1.3rem; }
+.ticket-date { display: flex; align-items: baseline; gap: 0.6rem; }
+.ticket-date .jour { font-family: var(--police-titre); font-size: 3.6rem; font-weight: 800; line-height: 1; }
+.ticket-date .mois { font-family: var(--police-titre); font-size: 1.4rem; font-weight: 600; }
+.ticket h2 { font-size: 1.35rem; margin: 0.6rem 0 0.2rem; }
+.ticket .maree { border-top: 2px dashed var(--bordure); margin-top: 0.8rem; padding-top: 0.6rem; }
+.jauge { height: 12px; background: var(--papier-fonce); margin: 0.4rem 0 0.2rem; }
+.jauge span { display: block; height: 100%; background: var(--algue); }
+
+/* Laisse de mer : la ligne de déchets que laisse la marée */
+.laisse { display: block; width: 100%; height: 70px; margin: 1.5rem 0 0.5rem; color: var(--encre); }
+
+/* Carnet de bord : les chiffres */
+.carnet {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+.poids .chiffre {
+  font-family: var(--police-titre);
+  font-size: clamp(3.4rem, 9vw, 6.2rem);
+  font-weight: 800;
+  line-height: 0.95;
+  color: var(--encre);
+}
+.poids .chiffre small { font-size: 0.4em; font-weight: 600; }
+.poids .equivalent { font-size: 1.15rem; margin-top: 0.8rem; max-width: 30ch; }
+.poids .equivalent strong { color: var(--balise); }
+.releve { list-style: none; margin: 0; padding: 0; }
+.releve li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+.releve li::after { content: none; }
+.releve .pointilles { flex: 1; border-bottom: 2px dotted var(--encre-douce); transform: translateY(-0.3em); }
+.releve .nombre { font-family: var(--police-titre); font-weight: 800; font-size: 1.6rem; }
+.source { font-size: 0.95rem; color: var(--encre-douce); margin-top: 0.8rem; }
+
+/* Prochaines sorties en lignes de tableau des marées */
+.sorties { border-top: 3px solid var(--encre); }
+.sortie {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+.sortie .quand { font-family: var(--police-titre); line-height: 1.05; }
+.sortie .quand b { display: block; font-size: 2.2rem; font-weight: 800; }
+.sortie h3 { margin: 0 0 0.2rem; font-size: 1.25rem; }
+.sortie p { margin: 0; }
+.complet { color: var(--rouge); font-weight: 700; }
+
+.signalements-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.signalement { background: var(--blanc); border-left: 6px solid var(--balise-vif); padding: 0.9rem 1rem; }
+.signalement.traitee { border-left-color: var(--algue); }
+.signalement .etat { font-weight: 700; font-size: 0.95rem; }
+
+@media (max-width: 800px) {
+  .une, .carnet { grid-template-columns: 1fr; }
+  .une { padding-top: 1.2rem; gap: 1.8rem; }
+  .sortie { grid-template-columns: 80px 1fr; }
+  .sortie .btn { grid-column: 1 / -1; }
 }
