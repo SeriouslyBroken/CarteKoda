@@ -333,6 +333,29 @@ h3 { font-size: 1.35rem; }
   margin: 1rem 0;
 }
 
+/* ---------- Espace organisateur (PB-10, PB-19) ---------- */
+[hidden] { display: none !important; }
+.champ .label-libre,
+.champ legend { display: block; font-weight: 700; margin-bottom: 0.3rem; padding: 0; }
+fieldset.champ { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
+.champ-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 1rem; }
+.mini-carte {
+  height: 320px;
+  border-radius: var(--rayon);
+  border: 3px solid var(--bordure);
+}
+.org-collecte {
+  background: #fff;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.8rem;
+  max-width: 900px;
+}
+.org-collecte summary { cursor: pointer; }
+.org-collecte ul { padding-left: 1.2rem; }
+.org-collecte li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+
 /* ---------- FAQ ---------- */
 .faq details {
   border: 2px solid var(--bordure);

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Calendrier des collectes de ramassage des déchets en rade de Brest : inscrivez-vous en choisissant votre rôle.">
   <title>Calendrier — Zéro Déchets en Rade de Brest</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -21,7 +23,7 @@
     <section class="section" aria-labelledby="inscription-titre">
       <h2 id="inscription-titre">S'inscrire à une collecte</h2>
       <p>Remplissez le formulaire ci-dessous pour réserver votre place.
-      Vous recevrez un message de confirmation.</p>
+      Un message de confirmation s'affiche dès que c'est fait.</p>
 
       <form class="formulaire" id="form-inscription">
         <div class="champ">
@@ -35,7 +37,7 @@
         <div class="champ">
           <label for="ins-email">Votre adresse e-mail</label>
           <input type="email" id="ins-email" name="email" required autocomplete="email">
-          <p class="aide">Nous l'utilisons uniquement pour vous confirmer votre inscription.</p>
+          <p class="aide">Nous l'utilisons uniquement pour vous prévenir en cas de changement.</p>
         </div>
         <div class="champ">
           <label for="ins-role">Votre rôle souhaité</label>
@@ -52,25 +54,111 @@
       <div id="message-inscription" aria-live="polite"></div>
     </section>
 
-    <!-- Espace organisateur (PB-19, version simple Should) -->
+    <!-- Espace organisateur (PB-19) : connexion, création de collecte (PB-10), inscrits -->
     <section class="section" aria-labelledby="organisateur-titre">
       <h2 id="organisateur-titre">Espace organisateur</h2>
-      <p>Cette section est réservée aux membres de l'association.
-      Elle permet de consulter les inscrits, saisir le bilan d'une collecte et suivre le matériel.</p>
-      <form class="formulaire" id="form-organisateur">
-        <div class="champ">
-          <label for="org-mdp">Mot de passe organisateur</label>
-          <input type="password" id="org-mdp" name="mdp" required autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-secondaire">Accéder à l'espace organisateur</button>
-      </form>
+
+      <div id="org-connexion">
+        <p>Cette section est réservée aux membres de l'association.
+        Elle permet de publier une collecte et de consulter la liste des inscrits.</p>
+        <form class="formulaire" id="form-organisateur">
+          <div class="champ">
+            <label for="org-email">Adresse e-mail</label>
+            <input type="email" id="org-email" name="email" required autocomplete="username">
+          </div>
+          <div class="champ">
+            <label for="org-mdp">Mot de passe</label>
+            <input type="password" id="org-mdp" name="mdp" required autocomplete="current-password">
+            <p class="aide" id="org-aide">Votre compte est créé par l'association. Pas de compte ? Écrivez-nous.</p>
+          </div>
+          <button type="submit" class="btn btn-secondaire">Me connecter</button>
+        </form>
+      </div>
+
+      <div id="org-espace" hidden>
+        <p id="org-bonjour"></p>
+        <p><button type="button" class="btn btn-contour" id="org-deconnexion">Me déconnecter</button></p>
+
+        <!-- Créer et publier une collecte (PB-10) -->
+        <h3 id="creer-titre">Publier une nouvelle collecte</h3>
+        <form class="formulaire" id="form-collecte" aria-labelledby="creer-titre">
+          <div class="champ">
+            <label for="col-titre">Nom de la collecte</label>
+            <input type="text" id="col-titre" required minlength="3" maxlength="120"
+                   placeholder="Ex. : Nettoyage de la plage du Moulin Blanc">
+          </div>
+          <div class="champ">
+            <label for="col-date">Date</label>
+            <input type="date" id="col-date" required>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="col-debut">Heure de début</label>
+              <input type="time" id="col-debut" required value="09:00">
+            </div>
+            <div class="champ">
+              <label for="col-fin">Heure de fin</label>
+              <input type="time" id="col-fin" required value="12:00">
+            </div>
+          </div>
+          <div class="champ">
+            <label for="col-lieu">Lieu de rendez-vous</label>
+            <input type="text" id="col-lieu" required minlength="3" maxlength="160"
+                   placeholder="Ex. : Plage du Moulin Blanc — Brest">
+          </div>
+          <div class="champ">
+            <span class="label-libre" id="col-carte-label">Position sur la carte</span>
+            <div id="carte-collecte" class="mini-carte" role="application" aria-labelledby="col-carte-label"></div>
+            <p class="aide" id="col-position">Cliquez sur la carte pour placer le point de rendez-vous.</p>
+          </div>
+          <fieldset class="champ">
+            <legend>Nombre de places par rôle</legend>
+            <div class="champ-ligne">
+              <div class="champ">
+                <label for="col-chefs">Chef ou cheffe de groupe</label>
+                <input type="number" id="col-chefs" min="0" max="200" value="2" required>
+              </div>
+              <div class="champ">
+                <label for="col-ramasseurs">Ramasseur ou ramasseuse</label>
+                <input type="number" id="col-ramasseurs" min="0" max="200" value="10" required>
+              </div>
+              <div class="champ">
+                <label for="col-aides">Aide après la collecte</label>
+                <input type="number" id="col-aides" min="0" max="200" value="3" required>
+              </div>
+            </div>
+          </fieldset>
+          <div class="champ">
+            <label for="col-maree">Marée (facultatif)</label>
+            <input type="text" id="col-maree" maxlength="200"
+                   placeholder="Ex. : Marée basse à 11h20 — arrivée conseillée : 9h30">
+          </div>
+          <div class="champ">
+            <label for="col-materiel">Matériel (facultatif)</label>
+            <input type="text" id="col-materiel" maxlength="300"
+                   placeholder="Ex. : Gants, sacs et pinces fournis par l'association">
+          </div>
+          <button type="submit" class="btn btn-primaire">Publier la collecte</button>
+        </form>
+        <div id="message-collecte" aria-live="polite"></div>
+
+        <!-- Inscrits par collecte (pour prévoir le matériel) -->
+        <h3>Les inscrits par collecte</h3>
+        <div id="org-inscrits"></div>
+      </div>
+
       <div id="message-organisateur" aria-live="polite"></div>
     </section>
   </main>
 
   <div id="pied"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/calendrier.js"></script>
 </body>

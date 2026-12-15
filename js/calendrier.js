@@ -1,181 +1,303 @@
 /* ============================================================
-   Page Calendrier — liste des collectes (PB-11),
-   inscription avec choix de rôle (PB-12),
-   accès organisateur simple (PB-19)
-   Les inscriptions sont conservées en localStorage (données fictives + inscriptions réelles du visiteur)
+   Page Calendrier
+   - liste des collectes à venir (PB-11)
+   - inscription avec choix du rôle (PB-12)
+   - espace organisateur (PB-19) : connexion, publication d'une
+     collecte (PB-10) et liste des inscrits (PB-14)
+   Les données passent par KodaAPI (Supabase ou mode démonstration).
    ============================================================ */
 
 (function () {
   "use strict";
 
-  const CLE_INSCRIPTIONS = "koda_inscriptions";
+  const API = window.KodaAPI;
+  const e = API.echapper;
   const selectCollecte = document.getElementById("ins-collecte");
   const selectRole = document.getElementById("ins-role");
+  const zoneListe = document.getElementById("calendrier-liste");
+  let collectes = [];
 
-  /* ---------- Inscriptions enregistrées localement ---------- */
-  function chargerInscriptions() {
-    try { return JSON.parse(localStorage.getItem(CLE_INSCRIPTIONS)) || []; }
-    catch { return []; }
+  API.bandeauDemo(document.querySelector("main"));
+
+  const placesRestantes = (c) => c.places - c.inscrits;
+  const collecteComplete = (c) => placesRestantes(c) <= 0;
+  const trouver = (id) => collectes.find((c) => c.id === id);
+
+  function message(zone, texte, type) {
+    document.getElementById(zone).innerHTML = `<div class="message message-${type}">${texte}</div>`;
   }
-  function enregistrerInscription(inscription) {
-    const liste = chargerInscriptions();
-    liste.push(inscription);
-    localStorage.setItem(CLE_INSCRIPTIONS, JSON.stringify(liste));
+
+  async function recharger() {
+    collectes = await API.collectes();
+    rendreListe();
+    remplirSelects();
   }
-  function appliquerInscriptions() {
-    chargerInscriptions().forEach((ins) => {
-      const collecte = COLLECTES.find((c) => c.id === ins.collecteId);
-      if (!collecte) return;
-      const role = collecte.roles[ins.roleIndex];
-      if (role && role.inscrits < role.places) {
-        role.inscrits += 1;
-        collecte.inscrits += 1;
-      }
-    });
-  }
-  appliquerInscriptions();
 
-  const collectesDisponibles = () =>
-    COLLECTES.filter((c) => c.statut !== "complète" && c.statut !== "terminée" && placesRestantes(c) > 0);
-
-  function placesRestantes(c) { return c.places - c.inscrits; }
-  function collecteComplete(c) { return c.statut === "complète" || placesRestantes(c) <= 0; }
-
-  /* ---------- Rendu de la liste des collectes (PB-11) ---------- */
+  /* ---------- Liste des collectes (PB-11) ---------- */
   function rendreListe() {
-    document.getElementById("calendrier-liste").innerHTML = COLLECTES
-      .slice()
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .map((c) => {
-        const pleine = collecteComplete(c);
-        const roles = c.roles.map((r) =>
-          `<span class="role-chip">${r.nom} : ${r.inscrits}/${r.places}</span>`).join("");
-        return `
+    if (!collectes.length) {
+      zoneListe.innerHTML = `<p class="message message-info">Aucune collecte n'est prévue pour le moment. Revenez bientôt !</p>`;
+      return;
+    }
+    zoneListe.innerHTML = collectes.map((c) => {
+      const pleine = collecteComplete(c);
+      const roles = c.roles.map((r) =>
+        `<span class="role-chip">${e(r.nom)} : ${r.inscrits}/${r.places}</span>`).join("");
+      return `
         <article class="collecte ${pleine ? "pleine" : ""}">
           <div class="collecte-entete">
-            <h3>${c.titre}</h3>
+            <h3>${e(c.titre)}</h3>
             <span class="badge ${pleine ? "badge-complet" : "badge-venir"}">
               ${pleine ? "Complète" : "Places disponibles"}
             </span>
           </div>
           <dl class="details-collecte">
-            <div><dt>Date</dt><dd>${formaterDate(c.date)}</dd></div>
-            <div><dt>Horaire</dt><dd>${c.heureDebut} – ${c.heureFin}</dd></div>
-            <div><dt>Lieu</dt><dd>${c.lieu}</dd></div>
+            <div><dt>Date</dt><dd>${API.formaterDate(c.date, true)}</dd></div>
+            <div><dt>Horaire</dt><dd>${e(c.heureDebut)} – ${e(c.heureFin)}</dd></div>
+            <div><dt>Lieu</dt><dd>${e(c.lieu)}</dd></div>
             <div><dt>Places restantes</dt><dd>${placesRestantes(c)} sur ${c.places}</dd></div>
-            <div><dt>Marées</dt><dd>${c.maree}</dd></div>
-            <div><dt>Matériel</dt><dd>${c.materiel}</dd></div>
+            ${c.maree ? `<div><dt>Marées</dt><dd>${e(c.maree)}</dd></div>` : ""}
+            ${c.materiel ? `<div><dt>Matériel</dt><dd>${e(c.materiel)}</dd></div>` : ""}
           </dl>
           <div class="roles" aria-label="Rôles proposés">${roles}</div>
           ${pleine ? "" : `<p style="margin-top:1rem;"><button class="btn btn-primaire" data-inscrire="${c.id}">S'inscrire à cette collecte</button></p>`}
         </article>`;
-      })
-      .join("");
+    }).join("");
   }
-  rendreListe();
 
-  /* Boutons « S'inscrire » → pré-remplissent le formulaire */
-  document.getElementById("calendrier-liste").addEventListener("click", (e) => {
-    const bouton = e.target.closest("[data-inscrire]");
-    if (!bouton) return;
-    selectCollecte.value = bouton.dataset.inscrire;
+  /* Boutons « S'inscrire » : pré-remplissent le formulaire */
+  function choisirCollecte(id) {
+    if (!selectCollecte.querySelector(`option[value="${id}"]`)) return;
+    selectCollecte.value = String(id);
     remplirRoles();
     document.getElementById("inscription-titre").scrollIntoView({ behavior: "smooth" });
-    document.getElementById("ins-nom").focus();
+    document.getElementById("ins-nom").focus({ preventScroll: true });
+  }
+  zoneListe.addEventListener("click", (ev) => {
+    const bouton = ev.target.closest("[data-inscrire]");
+    if (bouton) choisirCollecte(Number(bouton.dataset.inscrire));
   });
 
   /* ---------- Formulaire d'inscription (PB-12) ---------- */
   function remplirSelects() {
-    const dispo = collectesDisponibles();
-    selectCollecte.innerHTML = dispo.map((c) =>
-      `<option value="${c.id}">${c.titre} — ${formaterDate(c.date)} (${c.lieu})</option>`).join("");
+    const avant = selectCollecte.value;
+    const dispo = collectes.filter((c) => !collecteComplete(c));
+    selectCollecte.innerHTML = dispo.length
+      ? dispo.map((c) =>
+          `<option value="${c.id}">${e(c.titre)} — ${API.formaterDate(c.date)} (${e(c.lieu)})</option>`).join("")
+      : `<option value="">Aucune collecte avec des places libres</option>`;
+    if (avant && selectCollecte.querySelector(`option[value="${avant}"]`)) selectCollecte.value = avant;
     remplirRoles();
   }
 
   function remplirRoles() {
-    const collecte = COLLECTES.find((c) => c.id === parseInt(selectCollecte.value, 10));
-    if (!collecte) { selectRole.innerHTML = ""; return; }
-    const rolesDispo = collecte.roles
-      .map((r, i) => ({ ...r, index: i }))
-      .filter((r) => r.inscrits < r.places);
+    const collecte = trouver(Number(selectCollecte.value));
+    const rolesDispo = collecte ? collecte.roles.filter((r) => r.inscrits < r.places) : [];
     selectRole.innerHTML = rolesDispo.length
       ? rolesDispo.map((r) =>
-          `<option value="${r.index}">${r.nom} — ${r.places - r.inscrits} place(s) restante(s)</option>`).join("")
+          `<option value="${r.id}">${e(r.nom)} — ${r.places - r.inscrits} place(s) restante(s)</option>`).join("")
       : `<option value="">Aucun rôle disponible pour cette collecte</option>`;
   }
-
   selectCollecte.addEventListener("change", remplirRoles);
-  remplirSelects();
 
-  document.getElementById("form-inscription").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const zone = document.getElementById("message-inscription");
-
-    const collecte = COLLECTES.find((c) => c.id === parseInt(selectCollecte.value, 10));
+  const formInscription = document.getElementById("form-inscription");
+  formInscription.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const collecte = trouver(Number(selectCollecte.value));
     const nom = document.getElementById("ins-nom").value.trim();
     const email = document.getElementById("ins-email").value.trim();
-    const indexRole = parseInt(selectRole.value, 10);
+    const roleId = Number(selectRole.value);
+    const texte = document.getElementById("ins-message").value.trim();
 
-    if (!collecte || !nom || !email || Number.isNaN(indexRole)) {
-      zone.innerHTML = `<div class="message message-erreur">Merci de remplir tous les champs obligatoires et de choisir un rôle.</div>`;
+    if (!collecte || !nom || !email || !roleId) {
+      message("message-inscription", "Merci de remplir tous les champs obligatoires et de choisir un rôle.", "erreur");
       return;
     }
+    const role = collecte.roles.find((r) => r.id === roleId);
 
-    const role = collecte.roles[indexRole];
-    if (!role || role.inscrits >= role.places) {
-      zone.innerHTML = `<div class="message message-erreur">Désolé, ce rôle n'a plus de place disponible pour cette collecte.</div>`;
-      return;
-    }
-
-    /* Enregistrement local (localStorage) — simulacre du backend */
-    role.inscrits += 1;
-    collecte.inscrits += 1;
-    enregistrerInscription({ collecteId: collecte.id, roleIndex: indexRole, nom, email, date: new Date().toISOString() });
-
-    /* ACC-6 : message de confirmation clair */
-    zone.innerHTML = `
-      <div class="message message-succes">
+    const bouton = formInscription.querySelector("button[type=submit]");
+    bouton.disabled = true;
+    try {
+      await API.inscrire({ collecteId: collecte.id, roleId, nom, email, message: texte });
+      /* ACC-6 : message de confirmation clair */
+      message("message-inscription", `
         Inscription confirmée !<br>
-        <strong>${nom}</strong> est inscrit·e à la collecte
-        « ${collecte.titre} » du ${formaterDate(collecte.date)}
-        (${collecte.heureDebut} – ${collecte.heureFin}, ${collecte.lieu})
-        en tant que <strong>${role.nom}</strong>.<br>
-        Un e-mail de confirmation a été envoyé à ${email}.
-      </div>`;
-
-    e.target.reset();
-    remplirSelects();
-    rendreListe();
-  });
-
-  /* ---------- Espace organisateur (PB-19, version simple) ---------- */
-  /* Mot de passe fictif pour le MVP — à remplacer par une vraie auth */
-  const MDP_ORGANISATEUR = "koda2026";
-
-  document.getElementById("form-organisateur").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const mdp = document.getElementById("org-mdp").value;
-    const zone = document.getElementById("message-organisateur");
-
-    if (mdp === MDP_ORGANISATEUR) {
-      const resumes = COLLECTES.map((c) => {
-        const roles = c.roles.map((r) => `${r.nom} : ${r.inscrits}/${r.places}`).join(" · ");
-        return `<li><strong>${c.titre}</strong> — ${formaterDate(c.date)} (${c.lieu})<br>Inscrits : ${c.inscrits}/${c.places} — ${roles}</li>`;
-      }).join("");
-      zone.innerHTML = `
-        <div class="message message-succes">
-          Accès autorisé. Voici les inscrits par collecte (pour prévoir le matériel) :
-          <ul>${resumes}</ul>
-          <em>Fonctions à venir : saisie du bilan (PB-15), fiche jour J (PB-24), suivi du matériel (PB-28).</em>
-        </div>`;
-    } else {
-      zone.innerHTML = `<div class="message message-erreur">Mot de passe incorrect. Réservé aux membres de l'association.</div>`;
+        <strong>${e(nom)}</strong> est inscrit·e à la collecte
+        « ${e(collecte.titre)} » du ${API.formaterDate(collecte.date, true)}
+        (${e(collecte.heureDebut)} – ${e(collecte.heureFin)}, ${e(collecte.lieu)})
+        en tant que <strong>${e(role ? role.nom : "")}</strong>.<br>
+        Notez bien la date : nous vous écrirons à ${e(email)} en cas de changement.`, "succes");
+      formInscription.reset();
+    } catch (err) {
+      message("message-inscription", e(err.message), "erreur");
+    } finally {
+      bouton.disabled = false;
+      recharger().catch(() => {});
     }
   });
 
-  /* ---------- Helper ---------- */
-  function formaterDate(iso) {
-    const d = new Date(iso + "T00:00:00");
-    return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  /* ---------- Espace organisateur (PB-19) ---------- */
+  const blocConnexion = document.getElementById("org-connexion");
+  const blocEspace = document.getElementById("org-espace");
+
+  if (API.mode === "demo") {
+    document.getElementById("org-aide").textContent =
+      "Mode démonstration : n'importe quelle adresse et n'importe quel mot de passe ouvrent l'espace.";
   }
+
+  async function afficherEspace(session) {
+    if (!session) {
+      blocConnexion.hidden = false;
+      blocEspace.hidden = true;
+      return;
+    }
+    if (!session.organisateur) {
+      message("message-organisateur",
+        "Vous êtes connecté·e, mais votre compte n'a pas l'accès organisateur. Demandez-le à l'association.", "erreur");
+      blocConnexion.hidden = true;
+      blocEspace.hidden = true;
+      return;
+    }
+    document.getElementById("message-organisateur").innerHTML = "";
+    blocConnexion.hidden = true;
+    blocEspace.hidden = false;
+    document.getElementById("org-bonjour").innerHTML = `Vous êtes connecté·e avec <strong>${e(session.email)}</strong>.`;
+    preparerMiniCarte();
+    await rendreInscrits();
+  }
+
+  document.getElementById("form-organisateur").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const bouton = ev.target.querySelector("button[type=submit]");
+    bouton.disabled = true;
+    try {
+      const session = await API.connexion(
+        document.getElementById("org-email").value.trim(),
+        document.getElementById("org-mdp").value
+      );
+      ev.target.reset();
+      await afficherEspace(session);
+    } catch (err) {
+      message("message-organisateur", e(err.message), "erreur");
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  document.getElementById("org-deconnexion").addEventListener("click", async () => {
+    await API.deconnexion();
+    await afficherEspace(null);
+    message("message-organisateur", "Vous êtes déconnecté·e.", "succes");
+  });
+
+  /* Liste des inscrits par collecte (PB-14) */
+  async function rendreInscrits() {
+    const zone = document.getElementById("org-inscrits");
+    try {
+      const inscriptions = await API.inscriptions();
+      zone.innerHTML = collectes.map((c) => {
+        const liste = inscriptions.filter((i) => i.collecteId === c.id);
+        const roles = c.roles.map((r) => `${e(r.nom)} : ${r.inscrits}/${r.places}`).join(" · ");
+        const lignes = liste.length
+          ? `<ul>${liste.map((i) => `<li>${e(i.nom)} — ${e(i.role)} — <a href="mailto:${e(i.email)}">${e(i.email)}</a>${i.message ? `<br><em>« ${e(i.message)} »</em>` : ""}</li>`).join("")}</ul>`
+          : `<p>Personne n'est encore inscrit en ligne.</p>`;
+        return `
+          <details class="org-collecte">
+            <summary><strong>${e(c.titre)}</strong> — ${API.formaterDate(c.date, true)} · ${c.inscrits}/${c.places} inscrits</summary>
+            <p>${roles}</p>
+            ${lignes}
+          </details>`;
+      }).join("") || "<p>Aucune collecte à venir.</p>";
+    } catch (err) {
+      zone.innerHTML = `<div class="message message-erreur">${e(err.message)}</div>`;
+    }
+  }
+
+  /* ---------- Publier une collecte (PB-10) ---------- */
+  let miniCarte = null;
+  let marqueur = null;
+  let position = null;
+
+  function preparerMiniCarte() {
+    if (miniCarte) { setTimeout(() => miniCarte.invalidateSize(), 50); return; }
+    miniCarte = L.map("carte-collecte").setView([48.365, -4.49], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19
+    }).addTo(miniCarte);
+    miniCarte.on("click", (ev) => {
+      position = { lat: Number(ev.latlng.lat.toFixed(5)), lng: Number(ev.latlng.lng.toFixed(5)) };
+      if (marqueur) miniCarte.removeLayer(marqueur);
+      marqueur = L.marker([position.lat, position.lng]).addTo(miniCarte);
+      document.getElementById("col-position").textContent =
+        `Point de rendez-vous placé (${position.lat}, ${position.lng}). Cliquez ailleurs pour le déplacer.`;
+    });
+    document.getElementById("col-date").min = API.aujourdhui();
+  }
+
+  const formCollecte = document.getElementById("form-collecte");
+  formCollecte.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const val = (id) => document.getElementById(id).value.trim();
+    const nouvelle = {
+      titre: val("col-titre"),
+      date: val("col-date"),
+      heureDebut: val("col-debut"),
+      heureFin: val("col-fin"),
+      lieu: val("col-lieu"),
+      maree: val("col-maree"),
+      materiel: val("col-materiel"),
+      roles: [
+        { nom: "Chef ou cheffe de groupe", places: Number(val("col-chefs")) || 0 },
+        { nom: "Ramasseur ou ramasseuse", places: Number(val("col-ramasseurs")) || 0 },
+        { nom: "Aide après la collecte", places: Number(val("col-aides")) || 0 }
+      ]
+    };
+
+    if (!position) {
+      message("message-collecte", "Cliquez sur la carte pour placer le point de rendez-vous.", "erreur");
+      return;
+    }
+    if (position.lat < 48.25 || position.lat > 48.45 || position.lng < -4.65 || position.lng > -4.25) {
+      message("message-collecte", "Ce point est en dehors de la rade de Brest. Choisissez un lieu entre Plouzané et Plougastel-Daoulas.", "erreur");
+      return;
+    }
+    if (nouvelle.heureFin <= nouvelle.heureDebut) {
+      message("message-collecte", "L'heure de fin doit être après l'heure de début.", "erreur");
+      return;
+    }
+    if (!nouvelle.roles.some((r) => r.places > 0)) {
+      message("message-collecte", "Indiquez au moins une place pour un des rôles.", "erreur");
+      return;
+    }
+
+    const bouton = formCollecte.querySelector("button[type=submit]");
+    bouton.disabled = true;
+    try {
+      await API.creerCollecte({ ...nouvelle, lat: position.lat, lng: position.lng });
+      message("message-collecte",
+        `La collecte « ${e(nouvelle.titre)} » du ${API.formaterDate(nouvelle.date, true)} est publiée.
+         Elle apparaît maintenant dans le calendrier et sur la carte.`, "succes");
+      formCollecte.reset();
+      if (marqueur) miniCarte.removeLayer(marqueur);
+      marqueur = null;
+      position = null;
+      document.getElementById("col-position").textContent = "Cliquez sur la carte pour placer le point de rendez-vous.";
+      await recharger();
+      await rendreInscrits();
+    } catch (err) {
+      message("message-collecte", e(err.message), "erreur");
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  /* ---------- Démarrage ---------- */
+  recharger()
+    .then(() => {
+      const demande = Number(new URLSearchParams(location.search).get("collecte"));
+      if (demande) choisirCollecte(demande);
+    })
+    .catch((err) => { zoneListe.innerHTML = `<div class="message message-erreur">${e(err.message)}</div>`; })
+    .finally(() => API.session().then(afficherEspace).catch(() => afficherEspace(null)));
 })();
