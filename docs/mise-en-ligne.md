@@ -7,8 +7,7 @@ Compter environ 20 minutes la première fois.
 
 1. Créer un compte sur https://supabase.com, puis un projet (région : Europe, par exemple Paris ou Francfort).
 2. Dans **SQL Editor > New query**, coller tout le contenu de `supabase/schema.sql`, puis cliquer sur **Run**.
-3. Faire de même avec `supabase/seed.sql` pour charger les collectes et signalements de démonstration.
-   Ne pas le lancer en production réelle : ce sont des données fictives.
+   La base démarre vide : les collectes sont publiées par les organisateurs depuis le site.
 
 ## 2. Créer les comptes organisateurs (PB-19)
 

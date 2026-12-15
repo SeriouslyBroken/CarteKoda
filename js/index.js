@@ -59,6 +59,14 @@
           ${prochaine.maree ? `<p class="maree">${e(prochaine.maree)}</p>` : ""}
           <a class="btn btn-secondaire" href="calendrier.html?collecte=${prochaine.id}">Je m'inscris à cette sortie</a>
         </div>`;
+    } else {
+      document.getElementById("ticket").innerHTML = `
+        <div class="ticket-haut">Prochaine sortie</div>
+        <div class="ticket-corps">
+          <h2 id="ticket-titre">Bientôt annoncée</h2>
+          <p>Aucune collecte n'est prévue pour le moment. Les prochaines dates seront publiées ici.</p>
+          <a class="btn btn-secondaire" href="carte.html">Signaler une plage sale</a>
+        </div>`;
     }
 
     document.getElementById("sorties").innerHTML = aVenir.slice(0, 4).map((c) => {
@@ -91,6 +99,6 @@
             <p class="etat">${e(ETATS[s.statut] || s.statut)} · signalé le ${d.getDate()} ${MOIS[d.getMonth()]}</p>
             <p>${e(s.description)}</p>
           </article>`;
-      }).join("");
+      }).join("") || "<p>Aucune zone n'a encore été signalée. Vous avez repéré des déchets ? Signalez-les sur la carte.</p>";
   }).catch((err) => erreur("signalements-liste", err));
 })();

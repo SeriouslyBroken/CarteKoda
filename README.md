@@ -11,7 +11,7 @@ Projet réalisé par l'équipe **KODA** dans le cadre du M2 Gestion de projet.
 - [Leaflet.js](https://leafletjs.com/) + OpenStreetMap pour la carte
 - [Supabase](https://supabase.com) (Postgres + authentification) pour les collectes, les inscriptions,
   les signalements et l'espace organisateur : schéma et règles d'accès dans `supabase/schema.sql`
-- Sans configuration Supabase, le site tourne en **mode démonstration** avec les données fictives de `js/data.js` (PB-03)
+- Sans configuration Supabase, le site tourne en **mode démonstration** : ce qui est saisi reste dans le navigateur
 - Idées et demandes d'adhésion encore conservées en `localStorage`
 - Déploiement : Netlify (`netlify.toml`) ou Vercel (PB-13). Voir [docs/mise-en-ligne.md](docs/mise-en-ligne.md)
 
@@ -67,8 +67,7 @@ CarteKoda/
 │   ├── forum.js        # Logique FAQ + idées
 │   └── asso.js         # Logique association + dons
 ├── supabase/
-│   ├── schema.sql      # Tables, fonctions et règles d'accès (RLS)
-│   └── seed.sql        # Données de démonstration
+│   └── schema.sql      # Tables, fonctions et règles d'accès (RLS)
 ├── docs/mise-en-ligne.md  # Brancher Supabase et publier le site
 ├── netlify.toml        # Configuration Netlify
 └── assets/             # Images à venir
