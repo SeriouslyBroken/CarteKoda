@@ -409,6 +409,8 @@ fieldset.champ { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
   /* PB-20 : le menu tient sur une ligne ; s'il déborde, on le fait glisser au doigt */
   .nav-principal { width: 100%; margin: 0 -1rem; padding: 0 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .nav-principal::-webkit-scrollbar { display: none; }
+  /* Revue du sprint 3 : on ne voyait pas qu'il restait « Forum » à droite. Le bord droit s'efface pour l'indiquer. */
+  .nav-principal { -webkit-mask-image: linear-gradient(to right, #000 82%, rgba(0, 0, 0, 0.25)); mask-image: linear-gradient(to right, #000 82%, rgba(0, 0, 0, 0.25)); }
   .nav-principal ul { flex-wrap: nowrap; width: max-content; min-width: 100%; justify-content: space-between; }
   .nav-principal a { padding: 0 0.7rem; white-space: nowrap; }
   #carte { height: 360px; }
