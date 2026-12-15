@@ -22,7 +22,6 @@ Vélocité constatée au sprint 1 : 7 points (2 points par développeur prévus)
 
 **Réalisé : [à compléter] points sur [à compléter].**
 
-> ⚠️ À discuter : ce backlog représente 45 points d'après les estimations du TD1, soit bien plus que notre vélocité de 7. Soit les estimations du TD1 étaient trop hautes, soit ce périmètre couvre plusieurs sprints. À recalibrer pour le sprint 3.
 
 Retouches faites pendant le sprint :
 - PB-06 : la légende de la carte reprend les vraies formes et couleurs des repères (les emojis induisaient en erreur).
