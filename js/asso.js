@@ -6,6 +6,9 @@
 (function () {
   "use strict";
 
+  const e = (t) => String(t == null ? "" : t)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
   /* ---------- Présentation ---------- */
   document.getElementById("texte-presentation").textContent = ASSOCIATION.histoire;
 
@@ -32,8 +35,8 @@
 
     zone.innerHTML = `
       <div class="message message-succes">
-        Merci ${nom} ! Votre demande d'adhésion a bien été envoyée.
-        Un membre de l'association vous recontactera à l'adresse ${email}.
+        Merci ${e(nom)} ! Votre demande d'adhésion a bien été envoyée.
+        Un membre de l'association vous recontactera à l'adresse ${e(email)}.
       </div>`;
     e.target.reset();
   });
@@ -45,7 +48,7 @@
     document.getElementById("message-don").innerHTML = `
       <div class="message message-info">
         Le paiement en ligne sera bientôt disponible via notre partenaire HelloAsso.
-        En attendant, vous pouvez nous envoyer un don par virement ou chèquois à :<br>
+        En attendant, vous pouvez nous envoyer un don par chèque à l'adresse suivante :<br>
         <strong>${ASSOCIATION.contact.adresse}</strong> — à l'ordre de « ${ASSOCIATION.nom} ».
       </div>`;
   });
@@ -55,7 +58,7 @@
     document.getElementById("message-don").innerHTML = `
       <div class="message message-info">
         Merci de votre générosité ! Pour proposer un don de matériel,
-        écrivez-nous à <a href="mailto:${ASSOCIATION.contact.email}">${ASSOCIATION.contact.email}>
+        écrivez-nous à <a href="mailto:${ASSOCIATION.contact.email}">${ASSOCIATION.contact.email}</a>
         ou contactez-nous au <strong>${ASSOCIATION.contact.telephone}</strong> pour organiser le dépôt.
       </div>`;
   });

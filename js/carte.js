@@ -23,7 +23,7 @@
   function iconeCollecte() {
     return L.divIcon({
       className: "",
-      html: `<div style="background:#e08a00;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #0b3d5c;"></div>`,
+      html: `<div style="background:#e2571c;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #13263b;"></div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 28],
       popupAnchor: [0, -28]
@@ -31,7 +31,7 @@
   }
 
   function iconeSignalement(statut) {
-    const couleur = statut === "traitée" ? "#1e7a4f" : "#b3261e";
+    const couleur = statut === "traitée" ? "#2d6a4c" : statut === "collecte planifiée" ? "#1f5675" : "#a5281b";
     return L.divIcon({
       className: "",
       html: `<div style="background:${couleur};width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);"></div>`,
