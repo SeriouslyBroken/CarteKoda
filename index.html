@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Zéro Déchets en Rade de Brest — rejoignez les collectes de nettoyage du littoral, signalez les zones sales et découvrez l'impact de l'association.">
+  <meta name="description" content="Zéro Déchets en Rade de Brest : rejoignez une collecte sur le littoral, de Plouzané à Plougastel-Daoulas, et signalez les plages sales.">
   <title>Accueil — Zéro Déchets en Rade de Brest</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -11,79 +11,84 @@
   <div id="entete"></div>
 
   <main class="contenu">
-    <!-- Héros -->
-    <section class="heros">
-      <h1>Protéger la rade de Brest, ensemble</h1>
-      <p>Depuis 25 ans, notre association organise des collectes pour ramasser les déchets
-      qui menacent notre littoral et sa faune marine. Rejoignez-nous, en un clic.</p>
-      <div class="actions">
-        <a class="btn btn-primaire" href="calendrier.html">Voir les prochaines collectes</a>
-        <a class="btn btn-contour" href="carte.html">Signaler une zone sale</a>
+
+    <!-- À la une : message + prochaine sortie -->
+    <section class="une" aria-labelledby="titre-une">
+      <div>
+        <p class="reperes">Rade de Brest · 48°21′ N · 4°30′ O</p>
+        <h1 id="titre-une">Chaque marée apporte ses déchets. <em>Nous, on les ramasse.</em></h1>
+        <p class="chapeau">Depuis 2001, des bénévoles nettoient le littoral de Plouzané
+        à Plougastel-Daoulas. Pas besoin d'expérience : on fournit les gants, les sacs et le café.</p>
+        <div class="actions">
+          <a class="btn btn-primaire" href="calendrier.html">Voir les prochaines collectes</a>
+          <a class="btn btn-contour" href="carte.html">Signaler une plage sale</a>
+        </div>
+      </div>
+
+      <aside class="ticket" aria-labelledby="ticket-titre" id="ticket"></aside>
+    </section>
+
+    <!-- Laisse de mer : la ligne de déchets laissée par la marée -->
+    <svg class="laisse" viewBox="0 0 1100 70" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 40 C 60 20, 120 60, 180 40 S 300 20, 360 40 S 480 60, 540 40 S 660 20, 720 40 S 840 60, 900 40 S 1020 20, 1100 40"
+            fill="none" stroke="currentColor" stroke-width="2"/>
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="140" y="22" width="34" height="12" rx="5" transform="rotate(-12 157 28)"/>
+        <rect x="171" y="24" width="7" height="6" fill="#e2571c" stroke="none" transform="rotate(-12 157 28)"/>
+        <circle cx="330" cy="30" r="6" fill="#e2571c" stroke="none"/>
+        <path d="M500 26 l22 0 l-4 22 l-14 0 z"/>
+        <path d="M690 22 l30 18 M690 30 l30 18 M690 38 l30 18 M695 18 l-6 30 M705 22 l-6 30 M715 28 l-6 30"/>
+        <path d="M880 30 h26 l6 -5 v10 l-6 -5" />
+        <circle cx="1010" cy="36" r="5" fill="#e2571c" stroke="none"/>
+      </g>
+    </svg>
+
+    <!-- Carnet de bord : les chiffres de l'association (PB-04) -->
+    <section class="section" aria-labelledby="carnet-titre">
+      <h2 id="carnet-titre">Le carnet de bord de l'association</h2>
+      <div class="carnet">
+        <div class="poids">
+          <div class="chiffre" id="poids-total"></div>
+          <p class="equivalent" id="poids-equivalent"></p>
+        </div>
+        <div>
+          <ul class="releve" id="releve"></ul>
+          <p class="source">Chiffres tenus à jour par les bénévoles après chaque collecte.</p>
+        </div>
       </div>
     </section>
 
-    <!-- Statistiques clés (PB-04) -->
-    <section class="section" aria-labelledby="stats-titre">
-      <h2 id="stats-titre">L'association en chiffres</h2>
-      <div class="grille" id="stats-grille"></div>
+    <!-- Prochaines sorties -->
+    <section class="section" aria-labelledby="sorties-titre">
+      <h2 id="sorties-titre">Les prochaines sorties</h2>
+      <div class="sorties" id="sorties"></div>
     </section>
 
-    <!-- Compteur de déchets (PB-16) -->
-    <section class="section-alt" aria-labelledby="compteur-titre">
-      <h2 id="compteur-titre">Déchets ramassés depuis 25 ans</h2>
-      <div class="grille">
-        <div class="carte carte-stat">
-          <div class="valeur" id="compteur-poids">—</div>
-          <div class="label">de déchets ramassés</div>
-        </div>
-        <div class="carte carte-stat">
-          <div class="valeur" id="compteur-collectes">—</div>
-          <div class="label">collectes organisées</div>
-        </div>
-        <div class="carte carte-stat">
-          <div class="valeur" id="compteur-benevoles">—</div>
-          <div class="label">bénévoles ont participé</div>
-        </div>
-      </div>
-      <p class="aide" style="margin-top:1rem;">Chaque kilo compte : chaque déchet ramassé
-      protège les poissons, les oiseaux et toute la vie marine de la rade.</p>
-    </section>
-
-    <!-- Comment ça marche -->
+    <!-- Comment participer -->
     <section class="section" aria-labelledby="etapes-titre">
-      <h2 id="etapes-titre">Comment participer ?</h2>
+      <h2 id="etapes-titre">Venir à une collecte, comment ça se passe ?</h2>
       <div class="etapes">
         <div class="etape">
-          <h3>1. Repérer</h3>
-          <p>Consultez la <a href="carte.html">carte</a> pour voir les zones sales signalées
-          par les habitants ou les prochaines collectes près de chez vous.</p>
+          <h3>Choisir une plage</h3>
+          <p>Regardez la <a href="carte.html">carte</a> ou le <a href="calendrier.html">calendrier</a>
+          et prenez la sortie la plus proche de chez vous.</p>
         </div>
         <div class="etape">
-          <h3>2. S'inscrire</h3>
-          <p>Choisissez une collecte dans le <a href="calendrier.html">calendrier</a> et
-          réservez votre place en choisissant votre rôle.</p>
+          <h3>Choisir son rôle</h3>
+          <p>Chef de groupe, ramasseur ou aide après la collecte : chacun participe à son rythme.</p>
         </div>
         <div class="etape">
-          <h3>3. Ramasser</h3>
-          <p>Le jour J, retrouvez la fiche de sortie sur votre téléphone et participez
-          à la collecte. Pas de matériel à acheter, on fournit tout.</p>
+          <h3>Venir avec des bottes</h3>
+          <p>Le reste est fourni. Les déchets sont pesés à la fin, et le carnet de bord est mis à jour.</p>
         </div>
       </div>
     </section>
 
-    <!-- Prochaines collectes -->
-    <section class="section" aria-labelledby="prochaines-titre">
-      <h2 id="prochaines-titre">Prochaines collectes</h2>
-      <div class="liste-collectes" id="prochaines-liste"></div>
-      <p style="margin-top:1rem;"><a class="btn btn-secondaire" href="calendrier.html">Voir tout le calendrier</a></p>
-    </section>
-
-    <!-- Zones signalées -->
+    <!-- Signalements récents -->
     <section class="section" aria-labelledby="signalements-titre">
-      <h2 id="signalements-titre">Zones sales signalées récemment</h2>
-      <p>Les habitants nous aident à repérer les zones à nettoyer.
-      <a href="carte.html">Voir toutes les zones sur la carte</a>.</p>
-      <div class="liste-collectes" id="signalements-liste"></div>
+      <h2 id="signalements-titre">Vu par les habitants cette semaine</h2>
+      <div class="signalements-liste" id="signalements-liste"></div>
+      <p style="margin-top:1.2rem;"><a class="btn btn-contour" href="carte.html">Voir toutes les zones sur la carte</a></p>
     </section>
   </main>
 
