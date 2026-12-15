@@ -19,13 +19,21 @@
     document.getElementById(id).innerHTML = `<div class="message message-erreur">${e(err.message)}</div>`;
   };
 
-  /* ---------- Carnet de bord (chiffres fictifs, PB-03) ---------- */
-  const kg = STATISTIQUES.dechetsRamassesKg;
-  document.getElementById("poids-total").innerHTML = `${nombre(kg)} <small>kg</small>`;
-  // une bouteille d'eau en plastique de 50 cl pèse environ 20 g
-  const bouteilles = Math.round(kg * 1000 / 20 / 1000) * 1000;
-  document.getElementById("poids-equivalent").innerHTML =
-    `ramassés sur la rade depuis 2001, soit le poids de <strong>${nombre(bouteilles)} bouteilles</strong> d'eau en plastique.`;
+  /* ---------- Compteur public (PB-16) ----------
+     Historique de l'association (PB-03) + ramassages déclarés et
+     validés par un organisateur depuis la mise en ligne (PB-15). */
+  function afficherCompteur(enPlus) {
+    const kg = Math.round(STATISTIQUES.dechetsRamassesKg + enPlus);
+    document.getElementById("poids-total").innerHTML = `${nombre(kg)} <small>kg</small>`;
+    // une bouteille d'eau en plastique de 50 cl pèse environ 20 g
+    const bouteilles = Math.round(kg * 1000 / 20 / 1000) * 1000;
+    const recent = enPlus > 0
+      ? ` Dont <strong>${nombre(Math.round(enPlus * 10) / 10)} kg</strong> déclarés sur ce site depuis son ouverture.` : "";
+    document.getElementById("poids-equivalent").innerHTML =
+      `ramassés sur la rade depuis 2001, soit le poids de <strong>${nombre(bouteilles)} bouteilles</strong> d'eau en plastique.${recent}`;
+  }
+  afficherCompteur(0);
+  API.totalDeclare().then(afficherCompteur).catch(() => {});
 
   const lignes = [
     ["Collectes organisées", STATISTIQUES.collectesOrganisees],

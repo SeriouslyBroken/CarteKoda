@@ -31,6 +31,7 @@ window.KodaAPI = (function () {
     NON_AUTORISE: "Votre compte n'a pas l'accès organisateur. Demandez-le à l'association.",
     DATE_PASSEE: "La date de la collecte doit être aujourd'hui ou plus tard.",
     ROLES_MANQUANTS: "Indiquez au moins une place pour un des rôles.",
+    DATE_FUTURE: "La date du ramassage ne peut pas être dans le futur.",
     "Invalid login credentials": "Adresse e-mail ou mot de passe incorrect.",
     "Email not confirmed": "Votre adresse e-mail n'est pas encore confirmée."
   };
@@ -131,6 +132,35 @@ window.KodaAPI = (function () {
       }));
     },
 
+    /* ---------- Bilan, compteur et points (PB-15, PB-16) ---------- */
+    async declarer(d) {
+      return verifier(client.rpc("declarer", {
+        p_nom: d.nom, p_email: d.email, p_date: d.date, p_lieu: d.lieu, p_kg: d.kg, p_types: d.types
+      }));
+    },
+
+    async totalDeclare() {
+      return Number(await verifier(client.rpc("total_declare"))) || 0;
+    },
+
+    async mesPoints(email) {
+      const lignes = await verifier(client.rpc("mes_points", { p_email: email }));
+      const l = (lignes && lignes[0]) || { points: 0, en_attente: 0 };
+      return { points: l.points, enAttente: l.en_attente };
+    },
+
+    async declarations() {
+      const lignes = await verifier(client
+        .from("declarations")
+        .select("id, nom, email, date, lieu, kg, types, statut")
+        .order("declare_le", { ascending: false }));
+      return lignes.map((d) => ({ ...d, kg: Number(d.kg) }));
+    },
+
+    async changerStatutDeclaration(id, statut) {
+      await verifier(client.from("declarations").update({ statut }).eq("id", id));
+    },
+
     async inscriptions() {
       const lignes = await verifier(client
         .from("inscriptions")
@@ -151,6 +181,7 @@ window.KodaAPI = (function () {
     inscriptions: "koda_demo_inscriptions",
     signalements: "koda_demo_signalements",
     collectes: "koda_demo_collectes",
+    declarations: "koda_demo_declarations",
     session: "koda_demo_session"
   };
   const lire = (cle) => { try { return JSON.parse(localStorage.getItem(cle)) || []; } catch { return []; } };
@@ -225,7 +256,40 @@ window.KodaAPI = (function () {
       return id;
     },
 
-    async inscriptions() { return lire(CLES.inscriptions); }
+    async inscriptions() { return lire(CLES.inscriptions); },
+
+    async declarer(d) {
+      if (d.date > aujourdhui()) throw new Error(MESSAGES.DATE_FUTURE);
+      const session = lire(CLES.session)[0];
+      const statut = session && session.organisateur ? "validée" : "en attente";
+      const liste = lire(CLES.declarations);
+      liste.unshift({ id: Date.now(), nom: d.nom, email: d.email.trim().toLowerCase(), date: d.date,
+        lieu: d.lieu, kg: d.kg, types: d.types, statut });
+      ecrire(CLES.declarations, liste);
+      return statut;
+    },
+
+    async totalDeclare() {
+      return lire(CLES.declarations).filter((d) => d.statut === "validée").reduce((s, d) => s + d.kg, 0);
+    },
+
+    async mesPoints(email) {
+      const mail = email.trim().toLowerCase();
+      const miennes = lire(CLES.declarations).filter((d) => d.email === mail);
+      return {
+        points: miennes.filter((d) => d.statut === "validée").reduce((s, d) => s + Math.round(d.kg * 10), 0),
+        enAttente: miennes.filter((d) => d.statut === "en attente").length
+      };
+    },
+
+    async declarations() { return lire(CLES.declarations); },
+
+    async changerStatutDeclaration(id, statut) {
+      const liste = lire(CLES.declarations);
+      const d = liste.find((x) => x.id === id);
+      if (d) d.statut = statut;
+      ecrire(CLES.declarations, liste);
+    }
   };
 
   /* ---------- Outils partagés par les pages ---------- */

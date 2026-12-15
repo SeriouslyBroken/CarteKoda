@@ -56,7 +56,7 @@
             <div><dt>Horaire</dt><dd>${e(c.heureDebut)} – ${e(c.heureFin)}</dd></div>
             <div><dt>Lieu</dt><dd>${e(c.lieu)}</dd></div>
             <div><dt>Places restantes</dt><dd>${placesRestantes(c)} sur ${c.places}</dd></div>
-            ${c.maree ? `<div><dt>Marées</dt><dd>${e(c.maree)}</dd></div>` : ""}
+            ${c.maree ? `<div class="ligne-maree"><dt>Marée</dt><dd>${e(c.maree)}</dd></div>` : ""}
             ${c.materiel ? `<div><dt>Matériel</dt><dd>${e(c.materiel)}</dd></div>` : ""}
           </dl>
           <div class="roles" aria-label="Rôles proposés">${roles}</div>
@@ -163,6 +163,7 @@
     blocEspace.hidden = false;
     document.getElementById("org-bonjour").innerHTML = `Vous êtes connecté·e avec <strong>${e(session.email)}</strong>.`;
     preparerMiniCarte();
+    await rendreDeclarations();
     await rendreInscrits();
   }
 
@@ -288,6 +289,97 @@
     } catch (err) {
       message("message-collecte", e(err.message), "erreur");
     } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  /* ---------- Déclarer un ramassage (PB-15) et points ---------- */
+  const formDeclaration = document.getElementById("form-declaration");
+  const nombreFr = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+  document.getElementById("dec-date").max = API.aujourdhui();
+  document.getElementById("dec-date").value = API.aujourdhui();
+
+  document.getElementById("liste-paliers").innerHTML = (typeof PALIERS !== "undefined" ? PALIERS : [])
+    .map((p) => `<li><strong>${p.points} points</strong> ${e(p.recompense)}</li>`).join("");
+
+  formDeclaration.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const val = (id) => document.getElementById(id).value.trim();
+    const kg = Number(val("dec-kg").replace(",", "."));
+    const types = [...formDeclaration.querySelectorAll("input[name=types]:checked")].map((c) => c.value);
+    if (!(kg > 0 && kg <= 500)) {
+      message("message-declaration", "Indiquez un poids entre 0,1 et 500 kilos.", "erreur");
+      return;
+    }
+    if (!types.length) {
+      message("message-declaration", "Cochez au moins un type de déchets.", "erreur");
+      return;
+    }
+    const bouton = formDeclaration.querySelector("button[type=submit]");
+    bouton.disabled = true;
+    try {
+      const statut = await API.declarer({
+        nom: val("dec-nom"), email: val("dec-email"), date: val("dec-date"), lieu: val("dec-lieu"), kg, types
+      });
+      const points = Math.round(kg * 10);
+      message("message-declaration", statut === "validée"
+        ? `Merci ! ${nombreFr(kg)} kg sont ajoutés au compteur de l'association.`
+        : `Merci ! Votre déclaration de ${nombreFr(kg)} kg est bien reçue. Dès qu'un organisateur l'aura vérifiée,
+           vous gagnerez ${points} points et le compteur de l'accueil sera mis à jour.`, "succes");
+      formDeclaration.reset();
+      document.getElementById("dec-date").value = API.aujourdhui();
+      if (!blocEspace.hidden) await rendreDeclarations();
+    } catch (err) {
+      message("message-declaration", e(err.message), "erreur");
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  document.getElementById("form-points").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      const { points, enAttente } = await API.mesPoints(document.getElementById("pts-email").value);
+      const prochain = (typeof PALIERS !== "undefined" ? PALIERS : []).find((p) => p.points > points);
+      const attente = enAttente ? `<br>${enAttente} déclaration${enAttente > 1 ? "s" : ""} en attente de vérification.` : "";
+      const suite = prochain ? `<br>Encore ${prochain.points - points} points pour : ${e(prochain.recompense.toLowerCase())}.` : "<br>Vous avez atteint le dernier palier, bravo !";
+      message("message-points", `<span class="points-total">${points}</span> points${attente}${suite}`, "info");
+    } catch (err) {
+      message("message-points", e(err.message), "erreur");
+    }
+  });
+
+  /* Organisateur : vérifier les déclarations */
+  async function rendreDeclarations() {
+    const zone = document.getElementById("org-declarations");
+    try {
+      const liste = await API.declarations();
+      if (!liste.length) { zone.innerHTML = "<p>Aucune déclaration pour le moment.</p>"; return; }
+      zone.innerHTML = `<ul class="declarations">${liste.map((d) => `
+        <li class="declaration statut-${d.statut === "en attente" ? "attente" : d.statut === "validée" ? "validee" : "refusee"}">
+          <div><strong>${nombreFr(d.kg)} kg</strong> — ${e(d.lieu)}, ${API.formaterDate(d.date)}<br>
+          ${e((d.types || []).join(", "))} · par ${e(d.nom)}</div>
+          ${d.statut === "en attente"
+            ? `<div class="declaration-actions">
+                 <button type="button" class="btn btn-primaire" data-id="${d.id}" data-statut="validée">Valider</button>
+                 <button type="button" class="btn btn-contour" data-id="${d.id}" data-statut="refusée">Refuser</button>
+               </div>`
+            : `<span class="badge">${e(d.statut)}</span>`}
+        </li>`).join("")}</ul>`;
+    } catch (err) {
+      zone.innerHTML = `<div class="message message-erreur">${e(err.message)}</div>`;
+    }
+  }
+
+  document.getElementById("org-declarations").addEventListener("click", async (ev) => {
+    const bouton = ev.target.closest("button[data-id]");
+    if (!bouton) return;
+    bouton.disabled = true;
+    try {
+      await API.changerStatutDeclaration(Number(bouton.dataset.id), bouton.dataset.statut);
+      await rendreDeclarations();
+    } catch (err) {
+      message("message-organisateur", e(err.message), "erreur");
       bouton.disabled = false;
     }
   });
