@@ -1,4 +1,4 @@
-# Sprint 2 · [date] · [heure de début] → [heure de fin]
+# Sprint 2 · [15/12/2026] · [10h10] → [11h55]
 
 ## Objectif du sprint
 > Qu'un organisateur puisse publier une collecte, qu'un habitant puisse s'y inscrire avec son rôle ou signaler une zone sale, et que tout le monde voie les mêmes informations.
