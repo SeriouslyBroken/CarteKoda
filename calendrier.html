@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calendrier des collectes de ramassage des déchets en rade de Brest : inscrivez-vous en choisissant votre rôle.">
+  <title>Calendrier — Zéro Déchets en Rade de Brest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="entete"></div>
+
+  <main class="contenu">
+    <h1>Calendrier des collectes</h1>
+    <p>Toutes les prochaines collectes de ramassage sur la rade de Brest.
+    Choisissez une sortie et réservez votre place en choisissant votre rôle.</p>
+
+    <div class="liste-collectes" id="calendrier-liste"></div>
+
+    <!-- Formulaire d'inscription à une collecte (PB-12) -->
+    <section class="section" aria-labelledby="inscription-titre">
+      <h2 id="inscription-titre">S'inscrire à une collecte</h2>
+      <p>Remplissez le formulaire ci-dessous pour réserver votre place.
+      Vous recevrez un message de confirmation.</p>
+
+      <form class="formulaire" id="form-inscription">
+        <div class="champ">
+          <label for="ins-collecte">Collecte choisie</label>
+          <select id="ins-collecte" name="collecte" required></select>
+        </div>
+        <div class="champ">
+          <label for="ins-nom">Votre nom</label>
+          <input type="text" id="ins-nom" name="nom" required autocomplete="name">
+        </div>
+        <div class="champ">
+          <label for="ins-email">Votre adresse e-mail</label>
+          <input type="email" id="ins-email" name="email" required autocomplete="email">
+          <p class="aide">Nous l'utilisons uniquement pour vous confirmer votre inscription.</p>
+        </div>
+        <div class="champ">
+          <label for="ins-role">Votre rôle souhaité</label>
+          <select id="ins-role" name="role" required></select>
+        </div>
+        <div class="champ">
+          <label for="ins-message">Un message pour les organisateurs (facultatif)</label>
+          <textarea id="ins-message" name="message"
+                    placeholder="Ex. : je préfère marcher longtemps, je peux porter du matériel…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primaire">Confirmer mon inscription</button>
+      </form>
+
+      <div id="message-inscription" aria-live="polite"></div>
+    </section>
+
+    <!-- Espace organisateur (PB-19, version simple Should) -->
+    <section class="section" aria-labelledby="organisateur-titre">
+      <h2 id="organisateur-titre">Espace organisateur</h2>
+      <p>Cette section est réservée aux membres de l'association.
+      Elle permet de consulter les inscrits, saisir le bilan d'une collecte et suivre le matériel.</p>
+      <form class="formulaire" id="form-organisateur">
+        <div class="champ">
+          <label for="org-mdp">Mot de passe organisateur</label>
+          <input type="password" id="org-mdp" name="mdp" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-secondaire">Accéder à l'espace organisateur</button>
+      </form>
+      <div id="message-organisateur" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="pied"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/calendrier.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Carte interactive de la rade de Brest : visualisez les collectes prévues et signalez les zones sales.">
+  <title>Carte — Zéro Déchets en Rade de Brest</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="entete"></div>
+
+  <main class="contenu">
+    <h1>Carte de la rade de Brest</h1>
+    <p>Visualisez les prochaines collectes et les zones sales signalées par les habitants,
+    de Plouzané à Plougastel-Daoulas.</p>
+
+    <!-- Légende -->
+    <div class="roles" aria-label="Légende de la carte">
+      <span class="role-chip">📍 Collecte prévue</span>
+      <span class="role-chip">⚠️ Zone sale signalée</span>
+      <span class="role-chip">✅ Zone traitée</span>
+    </div>
+
+    <div id="carte" role="application" aria-label="Carte interactive de la rade de Brest"></div>
+
+    <!-- Signaler une zone sale (PB-08) -->
+    <section class="section" aria-labelledby="signaler-titre">
+      <h2 id="signaler-titre">Signaler une zone sale</h2>
+      <p>Vous avez repéré des déchets sur le littoral ? Signalez la zone en quelques clics.
+      Votre signalement aidera les bénévoles à organiser les prochaines collectes.</p>
+
+      <form class="formulaire" id="form-signalement">
+        <div class="champ">
+          <label for="sig-lat">Latitude</label>
+          <input type="text" id="sig-lat" name="lat" required readonly
+                 aria-describedby="sig-aide">
+        </div>
+        <div class="champ">
+          <label for="sig-lng">Longitude</label>
+          <input type="text" id="sig-lng" name="lng" required readonly>
+        </div>
+        <div class="champ">
+          <label for="sig-description">Description des déchets repérés</label>
+          <textarea id="sig-description" name="description" required
+                    placeholder="Ex. : accumulation de plastiques et filets près des rochers"></textarea>
+          <p class="aide" id="sig-aide">Cliquez sur la carte pour placer le signalement, ou indiquez la position approximative.</p>
+        </div>
+        <div class="champ">
+          <label for="sig-votre-nom">Votre nom (facultatif)</label>
+          <input type="text" id="sig-votre-nom" name="nom" autocomplete="name">
+        </div>
+        <button type="submit" class="btn btn-primaire">Envoyer le signalement</button>
+      </form>
+
+      <div id="message-signalement" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="pied"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/data.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/carte.js"></script>
+</body>
+</html>

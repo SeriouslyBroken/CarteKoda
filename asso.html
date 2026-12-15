@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Découvrez l'association Zéro Déchets en Rade de Brest : 25 ans d'action, déroulement d'une collecte, dangers des déchets marins, adhésion et dons.">
+  <title>Association — Zéro Déchets en Rade de Brest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="entete"></div>
+
+  <main class="contenu">
+    <h1>Notre association</h1>
+
+    <!-- Présentation (PB-05) -->
+    <section class="section" aria-labelledby="presentation-titre">
+      <h2 id="presentation-titre">Qui sommes-nous ?</h2>
+      <div class="carte">
+        <p id="texte-presentation"></p>
+        <p><strong>Depuis 25 ans</strong>, une vingtaine de bénévoles organise des collectes
+        chaque semaine sur le littoral de la rade, de Plouzané à Plougastel-Daoulas.</p>
+        <p>Nous fonctionnons grâce aux dons et à l'engagement de nos membres.
+        Chaque année, nous nettoyons des plages entières et sensibilisons les plus jeunes
+        aux dangers des déchets marins.</p>
+      </div>
+    </section>
+
+    <!-- Déroulement d'une collecte -->
+    <section class="section-alt" aria-labelledby="deroulement-titre">
+      <h2 id="deroulement-titre">Comment se déroule une collecte ?</h2>
+      <div class="etapes">
+        <div class="etape">
+          <h3>Rendez-vous</h3>
+          <p>Retrouvez la fiche de sortie sur votre téléphone : lieu, horaire et liste des participants.</p>
+        </div>
+        <div class="etape">
+          <h3>Ramassage</h3>
+          <p>En groupe, avec gants et sacs fournis par l'association, ramassez les déchets le long du littoral.</p>
+        </div>
+        <div class="etape">
+          <h3>Tri et pesée</h3>
+          <p>À la fin, les déchets sont triés, pesés et comptabilisés. Ils partent ensuite dans les filières de recyclage.</p>
+        </div>
+        <div class="etape">
+          <h3>Célébration</h3>
+          <p>On partage un moment convivial. Vous repartirez avec la fierté d'avoir rendu la plage plus propre.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sensibilisation (PB-18) -->
+    <section class="section" aria-labelledby="sensibilisation-titre">
+      <h2 id="sensibilisation-titre">Pourquoi c'est urgent ?</h2>
+      <div class="encart">
+        <h3>Les déchets marins menacent tout l'écosystème</h3>
+        <p>Chaque année, des millions de tonnes de déchets finissent dans les océans.
+        Dans la rade de Brest, nous trouvons principalement :</p>
+        <ul>
+          <li><strong>Plastiques et microplastiques</strong> : ingérés par les poissons et les oiseaux marins, ils bloquent leur système digestif.</li>
+          <li><strong>Filets et ficelles de pêche</strong> : ils emmêlent les phoques, les dauphins et les oiseaux.</li>
+          <li><strong>Verre et métal</strong> : dangereux pour la faune et la flore sous-marine.</li>
+        </ul>
+        <p>En retirant ces déchets du littoral, nous protégeons directement les espèces
+        qui vivent dans notre rade : poissons, crabes, phoques et oiseaux marins.</p>
+      </div>
+    </section>
+
+    <!-- Adhérer (PB-25) -->
+    <section class="section" aria-labelledby="adherer-titre">
+      <h2 id="adherer-titre">Adhérer à l'association</h2>
+      <p>Envie de vous investir durablement ? Devenez membre de l'association
+      et participez aux décisions et aux actions au quotidien.</p>
+
+      <form class="formulaire" id="form-adherent">
+        <div class="champ">
+          <label for="adh-nom">Votre nom</label>
+          <input type="text" id="adh-nom" name="nom" required autocomplete="name">
+        </div>
+        <div class="champ">
+          <label for="adh-email">Votre adresse e-mail</label>
+          <input type="email" id="adh-email" name="email" required autocomplete="email">
+        </div>
+        <div class="champ">
+          <label for="adh-ville">Votre ville</label>
+          <input type="text" id="adh-ville" name="ville" placeholder="Ex. : Plouzané">
+        </div>
+        <div class="champ">
+          <label for="adh-motif">Pourquoi voulez-vous adhérer ?</label>
+          <textarea id="adh-motif" name="motif"
+                    placeholder="Ex. : je veux participer aux collectes chaque mois…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primaire">Envoyer ma demande d'adhésion</button>
+      </form>
+      <div id="message-adherent" aria-live="polite"></div>
+    </section>
+
+    <!-- Dons (PB-26, PB-27) -->
+    <section class="section-alt" aria-labelledby="dons-titre">
+      <h2 id="dons-titre">Soutenir l'association</h2>
+      <p>Notre association fonctionne grâce aux dons de ses membres et de ses sympathisants.</p>
+
+      <div class="grille">
+        <div class="carte">
+          <h3>Faire un don d'argent</h3>
+          <p>Chaque euro compte pour acheter du matériel, organiser des collectes
+          et sensibiliser les écoles.</p>
+          <!-- TODO PB-26 : intégrer un lien/widget HelloAsso (paiement sécurisé) -->
+          <a class="btn btn-primaire" href="#" id="lien-don-argent">Faire un don en ligne</a>
+          <p class="aide">Vous serez redirigé vers notre page de don sécurisée (HelloAsso).</p>
+        </div>
+        <div class="carte">
+          <h3>Faire un don de matériel</h3>
+          <p>Gants, sacs, pinces, gilets de sécurité, gobelets pour les cafés de collecte…
+          Tout matériel utile pour les collectes est le bienvenu.</p>
+          <a class="btn btn-secondaire" href="#" id="lien-don-materiel">Proposer un don de matériel</a>
+        </div>
+      </div>
+      <div id="message-don" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="pied"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/asso.js"></script>
+</body>
+</html>

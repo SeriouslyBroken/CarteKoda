@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FAQ et boîte à idées de l'association Zéro Déchets en Rade de Brest : toutes les réponses sur les collectes et le ramassage des déchets.">
+  <title>Forum — Zéro Déchets en Rade de Brest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="entete"></div>
+
+  <main class="contenu">
+    <h1>Forum</h1>
+    <p>Retrouvez les réponses aux questions fréquentes et proposez vos idées
+    pour améliorer nos actions.</p>
+
+    <!-- FAQ (PB-21) -->
+    <section class="section faq" aria-labelledby="faq-titre">
+      <h2 id="faq-titre">Questions fréquentes</h2>
+      <div id="faq-liste"></div>
+    </section>
+
+    <!-- Boîte à idées (PB-22) -->
+    <section class="section" aria-labelledby="idees-titre">
+      <h2 id="idees-titre">Boîte à idées</h2>
+      <p>Une idée pour une prochaine collecte, un lieu à nettoyer, une animation ?
+      Envoyez-la nous, elle sera étudiée par les bénévoles.</p>
+
+      <form class="formulaire" id="form-idee">
+        <div class="champ">
+          <label for="idee-nom">Votre nom (facultatif)</label>
+          <input type="text" id="idee-nom" name="nom" autocomplete="name">
+        </div>
+        <div class="champ">
+          <label for="idee-email">Votre adresse e-mail (facultatif)</label>
+          <input type="email" id="idee-email" name="email" autocomplete="email">
+        </div>
+        <div class="champ">
+          <label for="idee-texte">Votre idée</label>
+          <textarea id="idee-texte" name="texte" required
+                    placeholder="Ex. : Organiser une collecte le samedi matin à l'anse de Kervilahouen…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primaire">Envoyer mon idée</button>
+      </form>
+
+      <div id="message-idee" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="pied"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/forum.js"></script>
+</body>
+</html>

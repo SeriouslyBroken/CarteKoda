@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Zéro Déchets en Rade de Brest — rejoignez les collectes de nettoyage du littoral, signalez les zones sales et découvrez l'impact de l'association.">
+  <title>Accueil — Zéro Déchets en Rade de Brest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="entete"></div>
+
+  <main class="contenu">
+    <!-- Héros -->
+    <section class="heros">
+      <h1>Protéger la rade de Brest, ensemble</h1>
+      <p>Depuis 25 ans, notre association organise des collectes pour ramasser les déchets
+      qui menacent notre littoral et sa faune marine. Rejoignez-nous, en un clic.</p>
+      <div class="actions">
+        <a class="btn btn-primaire" href="calendrier.html">Voir les prochaines collectes</a>
+        <a class="btn btn-contour" href="carte.html">Signaler une zone sale</a>
+      </div>
+    </section>
+
+    <!-- Statistiques clés (PB-04) -->
+    <section class="section" aria-labelledby="stats-titre">
+      <h2 id="stats-titre">L'association en chiffres</h2>
+      <div class="grille" id="stats-grille"></div>
+    </section>
+
+    <!-- Compteur de déchets (PB-16) -->
+    <section class="section-alt" aria-labelledby="compteur-titre">
+      <h2 id="compteur-titre">Déchets ramassés depuis 25 ans</h2>
+      <div class="grille">
+        <div class="carte carte-stat">
+          <div class="valeur" id="compteur-poids">—</div>
+          <div class="label">de déchets ramassés</div>
+        </div>
+        <div class="carte carte-stat">
+          <div class="valeur" id="compteur-collectes">—</div>
+          <div class="label">collectes organisées</div>
+        </div>
+        <div class="carte carte-stat">
+          <div class="valeur" id="compteur-benevoles">—</div>
+          <div class="label">bénévoles ont participé</div>
+        </div>
+      </div>
+      <p class="aide" style="margin-top:1rem;">Chaque kilo compte : chaque déchet ramassé
+      protège les poissons, les oiseaux et toute la vie marine de la rade.</p>
+    </section>
+
+    <!-- Comment ça marche -->
+    <section class="section" aria-labelledby="etapes-titre">
+      <h2 id="etapes-titre">Comment participer ?</h2>
+      <div class="etapes">
+        <div class="etape">
+          <h3>1. Repérer</h3>
+          <p>Consultez la <a href="carte.html">carte</a> pour voir les zones sales signalées
+          par les habitants ou les prochaines collectes près de chez vous.</p>
+        </div>
+        <div class="etape">
+          <h3>2. S'inscrire</h3>
+          <p>Choisissez une collecte dans le <a href="calendrier.html">calendrier</a> et
+          réservez votre place en choisissant votre rôle.</p>
+        </div>
+        <div class="etape">
+          <h3>3. Ramasser</h3>
+          <p>Le jour J, retrouvez la fiche de sortie sur votre téléphone et participez
+          à la collecte. Pas de matériel à acheter, on fournit tout.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prochaines collectes -->
+    <section class="section" aria-labelledby="prochaines-titre">
+      <h2 id="prochaines-titre">Prochaines collectes</h2>
+      <div class="liste-collectes" id="prochaines-liste"></div>
+      <p style="margin-top:1rem;"><a class="btn btn-secondaire" href="calendrier.html">Voir tout le calendrier</a></p>
+    </section>
+
+    <!-- Zones signalées -->
+    <section class="section" aria-labelledby="signalements-titre">
+      <h2 id="signalements-titre">Zones sales signalées récemment</h2>
+      <p>Les habitants nous aident à repérer les zones à nettoyer.
+      <a href="carte.html">Voir toutes les zones sur la carte</a>.</p>
+      <div class="liste-collectes" id="signalements-liste"></div>
+    </section>
+  </main>
+
+  <div id="pied"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>
