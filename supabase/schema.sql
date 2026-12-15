@@ -276,3 +276,80 @@ grant execute on function public.creer_collecte(text, date, time, time, text, do
 
 revoke all on function public.est_organisateur() from public;
 grant execute on function public.est_organisateur() to anon, authenticated;
+
+-- ============================================================
+-- Sprint 4 — Bilan des ramassages (PB-15), compteur (PB-16)
+-- et points (retour de la revue du sprint 2 : « déclaratif
+-- validé par un administrateur » et « points transformés en
+-- réductions »).
+-- Un bénévole déclare ce qu'il a ramassé ; un organisateur valide.
+-- Seules les déclarations validées comptent dans le compteur
+-- public et donnent des points (10 points par kilo).
+-- ============================================================
+create table if not exists public.declarations (
+  id           bigint generated always as identity primary key,
+  nom          text    not null check (char_length(nom) between 2 and 80),
+  email        text    not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  date         date    not null,
+  lieu         text    not null check (char_length(lieu) between 3 and 160),
+  kg           numeric(6,1) not null check (kg > 0 and kg <= 500),
+  types        text[]  not null default '{}',
+  statut       text    not null default 'en attente'
+               check (statut in ('en attente', 'validée', 'refusée')),
+  declare_le   timestamptz not null default now()
+);
+
+alter table public.declarations enable row level security;
+
+create policy "organisateurs lisent les déclarations" on public.declarations
+  for select to authenticated using (public.est_organisateur());
+create policy "organisateurs valident les déclarations" on public.declarations
+  for update to authenticated using (public.est_organisateur()) with check (public.est_organisateur());
+
+grant select on public.declarations to authenticated;
+grant update (statut) on public.declarations to authenticated;
+
+-- Déclarer : passe par une fonction pour forcer le statut.
+-- Un organisateur connecté qui saisit le bilan d'une collecte
+-- est validé tout de suite (PB-15).
+create or replace function public.declarer(
+  p_nom text, p_email text, p_date date, p_lieu text, p_kg numeric, p_types text[]
+) returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_statut text := case when public.est_organisateur() then 'validée' else 'en attente' end;
+begin
+  if p_date > current_date then
+    raise exception 'DATE_FUTURE';
+  end if;
+  insert into public.declarations (nom, email, date, lieu, kg, types, statut)
+  values (trim(p_nom), lower(trim(p_email)), p_date, trim(p_lieu), p_kg, coalesce(p_types, '{}'), v_statut);
+  return v_statut;
+end;
+$$;
+
+-- Compteur public : seulement la somme validée, jamais les noms.
+create or replace function public.total_declare()
+returns numeric
+language sql stable security definer set search_path = public
+as $$
+  select coalesce(sum(kg), 0) from public.declarations where statut = 'validée';
+$$;
+
+-- Points d'un bénévole : renvoie seulement des nombres.
+create or replace function public.mes_points(p_email text)
+returns table (points integer, en_attente integer)
+language sql stable security definer set search_path = public
+as $$
+  select
+    coalesce(sum(round(kg * 10)) filter (where statut = 'validée'), 0)::integer,
+    coalesce(count(*) filter (where statut = 'en attente'), 0)::integer
+  from public.declarations where email = lower(trim(p_email));
+$$;
+
+grant execute on function public.declarer(text, text, date, text, numeric, text[]) to anon, authenticated;
+grant execute on function public.total_declare() to anon, authenticated;
+grant execute on function public.mes_points(text) to anon, authenticated;
