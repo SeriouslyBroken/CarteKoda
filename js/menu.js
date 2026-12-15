@@ -30,7 +30,15 @@
 
     header.innerHTML = `
       <div class="entete-interieur">
-        <a class="logo" href="index.html">Zéro Déchets <span>en Rade de Brest</span></a>
+        <a class="logo" href="index.html">
+          <svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true">
+            <path d="M17 2 9 14h16z" fill="#13263b"/>
+            <rect x="9" y="16" width="16" height="8" fill="#e2571c"/>
+            <rect x="9" y="24" width="16" height="8" fill="#13263b"/>
+            <path d="M1 38q4-4 8 0t8 0 8 0 8 0" stroke="#13263b" stroke-width="2.5" fill="none"/>
+          </svg>
+          <span>Zéro Déchets<small>en rade de Brest</small></span>
+        </a>
         <nav class="nav-principal" aria-label="Menu principal">
           <ul>${navItems}</ul>
         </nav>

@@ -1,75 +1,92 @@
 /* ============================================================
-   Page Accueil — statistiques (PB-04), compteur (PB-16),
-   aperçu des collectes et des signalements
+   Page Accueil : prochaine sortie, carnet de bord (PB-04),
+   prochaines sorties et signalements récents
    ============================================================ */
 
 (function () {
   "use strict";
 
-  /* ---------- Statistiques clés ---------- */
-  const stats = [
-    { valeur: ASSOCIATION.annees, label: "ans d'action sur la rade" },
-    { valeur: STATISTIQUES.collectesOrganisees, label: "collectes organisées" },
-    { valeur: STATISTIQUES.benevolesActifs, label: "bénévoles ont participé" },
-    { valeur: STATISTIQUES.zonesSignalees, label: "zones signalées par les habitants" }
-  ];
+  const MOIS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const nombre = (n) => n.toLocaleString("fr-FR");
+  const jour = (iso) => new Date(iso + "T00:00:00");
+  // "09:00" devient "9 h", "09:30" devient "9 h 30"
+  const heure = (h) => { const [hh, mm] = h.split(":"); return `${parseInt(hh, 10)} h${mm !== "00" ? " " + mm : ""}`; };
 
-  document.getElementById("stats-grille").innerHTML = stats.map((s) => `
-    <div class="carte carte-stat">
-      <div class="valeur">${s.valeur}</div>
-      <div class="label">${s.label}</div>
-    </div>`).join("");
-
-  /* ---------- Compteur de déchets ---------- */
-  const kg = STATISTIQUES.dechetsRamassesKg;
-  document.getElementById("compteur-poids").textContent =
-    (kg / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " t";
-  document.getElementById("compteur-collectes").textContent =
-    STATISTIQUES.collectesOrganisees;
-  document.getElementById("compteur-benevoles").textContent =
-    STATISTIQUES.benevolesActifs;
-
-  /* ---------- Prochaines collectes (3 premières) ---------- */
-  const prochaines = [...COLLECTES]
+  const aVenir = [...COLLECTES]
     .filter((c) => c.statut !== "terminée")
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 3);
+    .sort((a, b) => a.date.localeCompare(b.date));
 
-  document.getElementById("prochaines-liste").innerHTML = prochaines.map((c) => `
-    <article class="collecte">
-      <div class="collecte-entete">
-        <h3>${c.titre}</h3>
-        <span class="badge badge-venir">${c.statut === "complète" ? "Complète" : "Places disponibles"}</span>
-      </div>
-      <p><strong>${formaterDate(c.date)}</strong> · ${c.heureDebut} – ${c.heureFin}<br>
-      ${c.lieu}</p>
-      <a class="btn btn-secondaire" href="calendrier.html">S'inscrire à cette collecte</a>
-    </article>`).join("");
+  /* ---------- Ticket : la prochaine sortie avec des places ---------- */
+  const prochaine = aVenir.find((c) => c.inscrits < c.places) || aVenir[0];
+  if (prochaine) {
+    const d = jour(prochaine.date);
+    const libres = prochaine.places - prochaine.inscrits;
+    const remplissage = Math.round((prochaine.inscrits / prochaine.places) * 100);
+    document.getElementById("ticket").innerHTML = `
+      <div class="ticket-haut">Prochaine sortie</div>
+      <div class="ticket-corps">
+        <div class="ticket-date">
+          <span class="jour">${d.getDate()}</span>
+          <span class="mois">${MOIS[d.getMonth()]} ${d.getFullYear()}</span>
+        </div>
+        <h2 id="ticket-titre">${prochaine.lieu}</h2>
+        <p>${JOURS[d.getDay()]} · de ${heure(prochaine.heureDebut)} à ${heure(prochaine.heureFin)}</p>
+        <div class="jauge" aria-hidden="true"><span style="width:${remplissage}%"></span></div>
+        <p><strong>${libres} place${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}</strong> sur ${prochaine.places}</p>
+        <p class="maree">${prochaine.maree}</p>
+        <a class="btn btn-secondaire" href="calendrier.html">Je m'inscris à cette sortie</a>
+      </div>`;
+  }
 
-  /* ---------- Signalements récents (3 derniers) ---------- */
-  const recents = [...SIGNALEMENTS]
+  /* ---------- Carnet de bord ---------- */
+  const kg = STATISTIQUES.dechetsRamassesKg;
+  document.getElementById("poids-total").innerHTML = `${nombre(kg)} <small>kg</small>`;
+  // une bouteille d'eau en plastique de 50 cl pèse environ 20 g
+  const bouteilles = Math.round(kg * 1000 / 20 / 1000) * 1000;
+  document.getElementById("poids-equivalent").innerHTML =
+    `ramassés sur la rade depuis 2001, soit le poids de <strong>${nombre(bouteilles)} bouteilles</strong> d'eau en plastique.`;
+
+  const lignes = [
+    ["Collectes organisées", STATISTIQUES.collectesOrganisees],
+    ["Bénévoles venus au moins une fois", STATISTIQUES.benevolesActifs],
+    ["Zones sales signalées par les habitants", STATISTIQUES.zonesSignalees],
+    ["Plages suivies toute l'année", STATISTIQUES.plagesNettoyees],
+    ["Années d'action", ASSOCIATION.annees]
+  ];
+  document.getElementById("releve").innerHTML = lignes.map(([libelle, valeur]) =>
+    `<li><span>${libelle}</span><span class="pointilles" aria-hidden="true"></span><span class="nombre">${nombre(valeur)}</span></li>`
+  ).join("");
+
+  /* ---------- Prochaines sorties ---------- */
+  document.getElementById("sorties").innerHTML = aVenir.slice(0, 4).map((c) => {
+    const d = jour(c.date);
+    const libres = c.places - c.inscrits;
+    const etat = libres > 0
+      ? `${libres} place${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}`
+      : `<span class="complet">Complet</span>`;
+    return `
+      <article class="sortie">
+        <div class="quand"><b>${d.getDate()}</b>${MOIS[d.getMonth()]}</div>
+        <div>
+          <h3>${c.titre}</h3>
+          <p>${c.lieu} · ${heure(c.heureDebut)} · ${etat}</p>
+        </div>
+        ${libres > 0 ? `<a class="btn btn-contour" href="calendrier.html">S'inscrire</a>` : ""}
+      </article>`;
+  }).join("");
+
+  /* ---------- Signalements récents ---------- */
+  const ETATS = { "à traiter": "À nettoyer", "collecte planifiée": "Collecte prévue", "traitée": "Nettoyé" };
+  document.getElementById("signalements-liste").innerHTML = [...SIGNALEMENTS]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 3);
-
-  document.getElementById("signalements-liste").innerHTML = recents.map((s) => `
-    <article class="collecte">
-      <div class="collecte-entete">
-        <h3>Zone signalée le ${formaterDate(s.date)}</h3>
-        <span class="badge">${libelleStatut(s.statut)}</span>
-      </div>
-      <p>${s.description}</p>
-    </article>`).join("");
-
-  /* ---------- Helpers ---------- */
-  function formaterDate(iso) {
-    const d = new Date(iso + "T00:00:00");
-    return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  }
-
-  function libelleStatut(statut) {
-    if (statut === "à traiter") return "À traiter";
-    if (statut === "collecte planifiée") return "Collecte planifiée";
-    if (statut === "traitée") return "Traitée";
-    return statut;
-  }
+    .slice(0, 3)
+    .map((s) => {
+      const d = jour(s.date);
+      return `
+        <article class="signalement${s.statut === "traitée" ? " traitee" : ""}">
+          <p class="etat">${ETATS[s.statut] || s.statut} · signalé le ${d.getDate()} ${MOIS[d.getMonth()]}</p>
+          <p>${s.description}</p>
+        </article>`;
+    }).join("");
 })();
