@@ -333,6 +333,27 @@ h3 { font-size: 1.35rem; }
   margin: 1rem 0;
 }
 
+/* ---------- Légende de la carte : mêmes formes et couleurs que les repères (carte.js) ---------- */
+.pastille {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 0.45rem;
+  vertical-align: -3px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+.pastille-collecte {
+  background: #e08a00;
+  border-color: #0b3d5c;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: none;
+}
+.pastille-sale { background: #b3261e; }
+.pastille-traitee { background: #1e7a4f; }
+
 /* ---------- Espace organisateur (PB-10, PB-19) ---------- */
 [hidden] { display: none !important; }
 .champ .label-libre,
