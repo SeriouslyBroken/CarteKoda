@@ -2,11 +2,14 @@
    Page Carte — Leaflet + OpenStreetMap (PB-06 à PB-09)
    - affichage des collectes prévues (PB-07)
    - affichage des zones signalées (PB-09)
-   - signalement d'une zone sale (PB-08)
+   - signalement d'une zone sale (PB-08), enregistré via KodaAPI
    ============================================================ */
 
 (function () {
   "use strict";
+
+  const API = window.KodaAPI;
+  const e = API.echapper;
 
   /* Centre de la rade de Brest */
   const CARTE = L.map("carte").setView([48.365, -4.49], 12);
@@ -38,40 +41,54 @@
     });
   }
 
+  const zoneMessage = document.getElementById("message-signalement");
+  function afficherMessage(texte, type) {
+    zoneMessage.innerHTML = `<div class="message message-${type}">${e(texte)}</div>`;
+  }
+
+  API.bandeauDemo(document.querySelector("main"));
+
   /* ---------- Collectes prévues (PB-07) ---------- */
-  COLLECTES.filter((c) => c.statut !== "terminée").forEach((c) => {
-    const roles = c.roles.map((r) => `${r.nom} : ${r.inscrits}/${r.places}`).join("<br>");
-    L.marker([c.lat, c.lng], { icon: iconeCollecte() })
-      .addTo(CARTE)
-      .bindPopup(`
-        <strong>${c.titre}</strong><br>
-        ${formaterDate(c.date)} · ${c.heureDebut} – ${c.heureFin}<br>
-        ${c.lieu}<br>
-        Places : ${c.inscrits}/${c.places}<br>
-        ${roles}<br>
-        ${c.maree}<br>
-        <a href="calendrier.html">S'inscrire à cette collecte</a>`);
-  });
+  API.collectes().then((collectes) => {
+    collectes.forEach((c) => {
+      const roles = c.roles.map((r) => `${e(r.nom)} : ${r.inscrits}/${r.places}`).join("<br>");
+      const pleine = c.inscrits >= c.places;
+      L.marker([c.lat, c.lng], { icon: iconeCollecte() })
+        .addTo(CARTE)
+        .bindPopup(`
+          <strong>${e(c.titre)}</strong><br>
+          ${API.formaterDate(c.date)} · ${e(c.heureDebut)} – ${e(c.heureFin)}<br>
+          ${e(c.lieu)}<br>
+          Places : ${c.inscrits}/${c.places}<br>
+          ${roles}<br>
+          ${e(c.maree)}<br>
+          ${pleine ? "<em>Collecte complète</em>" : `<a href="calendrier.html?collecte=${c.id}">S'inscrire à cette collecte</a>`}`);
+    });
+  }).catch((err) => afficherMessage(err.message, "erreur"));
 
   /* ---------- Zones signalées (PB-09) ---------- */
-  SIGNALEMENTS.forEach((s) => {
+  function ajouterSignalement(s) {
     L.marker([s.lat, s.lng], { icon: iconeSignalement(s.statut) })
       .addTo(CARTE)
       .bindPopup(`
-        <strong>Zone signalée le ${formaterDate(s.date)}</strong><br>
-        ${s.description}<br>
-        <em>Statut : ${s.statut}</em>`);
-  });
+        <strong>Zone signalée le ${API.formaterDate(s.date)}</strong><br>
+        ${e(s.description)}<br>
+        <em>Statut : ${e(s.statut)}</em>`);
+  }
+
+  API.signalements()
+    .then((liste) => liste.forEach(ajouterSignalement))
+    .catch((err) => afficherMessage(err.message, "erreur"));
 
   /* ---------- Signalement (PB-08) ---------- */
   const form = document.getElementById("form-signalement");
-  const zoneMessage = document.getElementById("message-signalement");
   const champLat = document.getElementById("sig-lat");
   const champLng = document.getElementById("sig-lng");
+  const bouton = form.querySelector("button[type=submit]");
   let marqueurTmp = null;
 
-  CARTE.on("click", (e) => {
-    const { lat, lng } = e.latlng;
+  CARTE.on("click", (ev) => {
+    const { lat, lng } = ev.latlng;
     champLat.value = lat.toFixed(5);
     champLng.value = lng.toFixed(5);
 
@@ -82,53 +99,46 @@
       .openPopup();
   });
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
 
     if (!champLat.value || !champLng.value) {
-      afficherMessage(
-        "Merci de cliquer d'abord sur la carte pour indiquer la position de la zone sale.",
-        "erreur"
-      );
+      afficherMessage("Merci de cliquer d'abord sur la carte pour indiquer la position de la zone sale.", "erreur");
       return;
     }
 
     const description = document.getElementById("sig-description").value.trim();
-    if (!description) {
+    if (description.length < 3) {
       afficherMessage("Merci de décrire les déchets que vous avez repérés.", "erreur");
       return;
     }
 
-    /* Pour le MVP : données fictives, pas de backend.
-       Le signalement est ajouté à la carte en attendant Supabase. */
-    const nouveau = {
-      id: SIGNALEMENTS.length + 1,
-      lat: parseFloat(champLat.value),
-      lng: parseFloat(champLng.value),
-      description,
-      date: new Date().toISOString().slice(0, 10),
-      statut: "à traiter"
-    };
-    SIGNALEMENTS.push(nouveau);
+    const lat = parseFloat(champLat.value);
+    const lng = parseFloat(champLng.value);
+    if (lat < 48.25 || lat > 48.45 || lng < -4.65 || lng > -4.25) {
+      afficherMessage("Ce point est en dehors de la rade de Brest. Cliquez sur le littoral, entre Plouzané et Plougastel-Daoulas.", "erreur");
+      return;
+    }
 
-    if (marqueurTmp) CARTE.removeLayer(marqueurTmp);
-    L.marker([nouveau.lat, nouveau.lng], { icon: iconeSignalement("à traiter") })
-      .addTo(CARTE)
-      .bindPopup(`<strong>Nouveau signalement</strong><br>${nouveau.description}`);
+    bouton.disabled = true;
+    try {
+      const nom = document.getElementById("sig-votre-nom").value.trim();
+      await API.signaler({ lat, lng, description, nom });
 
-    form.reset();
-    afficherMessage(
-      "Merci ! Votre signalement a bien été envoyé. Les bénévoles le prendront en compte pour organiser les prochaines collectes.",
-      "succes"
-    );
+      if (marqueurTmp) CARTE.removeLayer(marqueurTmp);
+      marqueurTmp = null;
+      ajouterSignalement({ lat, lng, description, date: API.aujourdhui(), statut: "à traiter" });
+
+      form.reset();
+      /* ACC-6 : message de confirmation clair */
+      afficherMessage(
+        "Merci ! Votre signalement a bien été envoyé. Les bénévoles le prendront en compte pour organiser les prochaines collectes.",
+        "succes"
+      );
+    } catch (err) {
+      afficherMessage(err.message, "erreur");
+    } finally {
+      bouton.disabled = false;
+    }
   });
-
-  function afficherMessage(texte, type) {
-    zoneMessage.innerHTML = `<div class="message message-${type === "succes" ? "succes" : "erreur"}">${texte}</div>`;
-  }
-
-  function formaterDate(iso) {
-    const d = new Date(iso + "T00:00:00");
-    return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  }
 })();
