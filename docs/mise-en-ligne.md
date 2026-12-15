@@ -55,4 +55,5 @@ Vercel fonctionne aussi : **Add New > Project**, importer le dépôt, preset **O
 
 - Pas d'e-mail de confirmation d'inscription (demandé au TD2) : à faire avec une Edge Function Supabase et un service d'envoi d'e-mails.
 - Pas de protection contre l'envoi massif de faux signalements (captcha ou limite par adresse IP).
-- Les chiffres du carnet de bord restent fictifs tant que la saisie du bilan (PB-15) n'existe pas.
+- L'historique du carnet de bord (avant le site) reste saisi à la main dans `js/data.js` ; les ramassages déclarés et validés depuis le site (PB-15) s'y ajoutent automatiquement.
+- Les récompenses liées aux points sont des exemples : la liste des commerces partenaires est à fixer avec l'association.
