@@ -54,6 +54,71 @@
       <div id="message-inscription" aria-live="polite"></div>
     </section>
 
+    <!-- Après la collecte : bilan déclaré (PB-15) et points -->
+    <section class="section" aria-labelledby="bilan-titre">
+      <h2 id="bilan-titre">Après la collecte : déclarez votre ramassage</h2>
+      <p>Vous avez ramassé des déchets, pendant une collecte ou seul en promenade ?
+      Indiquez le poids et le type de déchets. Un organisateur vérifie votre déclaration,
+      puis elle s'ajoute au compteur de l'association et vous gagnez <strong>10 points par kilo</strong>.</p>
+
+      <div class="bilan-grille">
+        <form class="formulaire" id="form-declaration">
+          <div class="champ">
+            <label for="dec-lieu">Où avez-vous ramassé ?</label>
+            <input type="text" id="dec-lieu" required minlength="3" maxlength="160"
+                   placeholder="Ex. : Plage du Moulin Blanc">
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="dec-date">Date</label>
+              <input type="date" id="dec-date" required>
+            </div>
+            <div class="champ">
+              <label for="dec-kg">Poids (en kilos)</label>
+              <input type="number" id="dec-kg" required min="0.1" max="500" step="0.1" inputmode="decimal">
+            </div>
+          </div>
+          <fieldset class="champ">
+            <legend>Types de déchets</legend>
+            <div class="cases">
+              <label><input type="checkbox" name="types" value="Plastique"> Plastique</label>
+              <label><input type="checkbox" name="types" value="Filets et cordages"> Filets et cordages</label>
+              <label><input type="checkbox" name="types" value="Verre"> Verre</label>
+              <label><input type="checkbox" name="types" value="Métal"> Métal</label>
+              <label><input type="checkbox" name="types" value="Mégots"> Mégots</label>
+              <label><input type="checkbox" name="types" value="Autre"> Autre</label>
+            </div>
+          </fieldset>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="dec-nom">Votre nom</label>
+              <input type="text" id="dec-nom" required minlength="2" maxlength="80" autocomplete="name">
+            </div>
+            <div class="champ">
+              <label for="dec-email">Votre adresse e-mail</label>
+              <input type="email" id="dec-email" required autocomplete="email">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primaire">Envoyer ma déclaration</button>
+          <div id="message-declaration" aria-live="polite"></div>
+        </form>
+
+        <aside class="points" aria-labelledby="points-titre">
+          <h3 id="points-titre">Mes points</h3>
+          <form id="form-points">
+            <div class="champ">
+              <label for="pts-email">Votre adresse e-mail</label>
+              <input type="email" id="pts-email" required autocomplete="email">
+            </div>
+            <button type="submit" class="btn btn-secondaire">Voir mes points</button>
+          </form>
+          <div id="message-points" aria-live="polite"></div>
+          <h4>Ce que vos points vous offrent</h4>
+          <ol class="paliers" id="liste-paliers"></ol>
+        </aside>
+      </div>
+    </section>
+
     <!-- Espace organisateur (PB-19) : connexion, création de collecte (PB-10), inscrits -->
     <section class="section" aria-labelledby="organisateur-titre">
       <h2 id="organisateur-titre">Espace organisateur</h2>
@@ -141,6 +206,12 @@
           <button type="submit" class="btn btn-primaire">Publier la collecte</button>
         </form>
         <div id="message-collecte" aria-live="polite"></div>
+
+        <!-- Déclarations à valider (PB-15) -->
+        <h3>Déclarations de ramassage à vérifier</h3>
+        <p>Validez ce qui vous semble juste : le poids s'ajoute alors au compteur de l'accueil
+        et la personne reçoit ses points. Ce que vous déclarez vous-même est validé tout de suite.</p>
+        <div id="org-declarations"></div>
 
         <!-- Inscrits par collecte (pour prévoir le matériel) -->
         <h3>Les inscrits par collecte</h3>

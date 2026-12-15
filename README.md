@@ -13,15 +13,16 @@ Projet réalisé par l'équipe **KODA** dans le cadre du M2 Gestion de projet.
   les signalements et l'espace organisateur : schéma et règles d'accès dans `supabase/schema.sql`
 - Sans configuration Supabase, le site tourne en **mode démonstration** : ce qui est saisi reste dans le navigateur
 - Idées et demandes d'adhésion encore conservées en `localStorage`
-- Déploiement : Netlify (`netlify.toml`) ou Vercel (PB-13). Voir [docs/mise-en-ligne.md](docs/mise-en-ligne.md)
+- En ligne (PB-13) : GitHub Pages, https://seriouslybroken.github.io/CarteKoda/ (mis à jour à chaque commit sur `main`).
+  Netlify (`netlify.toml`) ou Vercel restent possibles : voir [docs/mise-en-ligne.md](docs/mise-en-ligne.md)
 
 ## Pages
 
 | Page | Fichier | Contenu |
 |---|---|---|
-| Accueil | `index.html` | Statistiques (PB-04), compteur de déchets (PB-16), aperçu collectes et signalements |
+| Accueil | `index.html` | Statistiques (PB-04), compteur public de déchets mis à jour par les bilans validés (PB-16), aperçu collectes et signalements |
 | Carte | `carte.html` | Carte interactive (PB-06), collectes (PB-07), signalements (PB-08/09) |
-| Calendrier | `calendrier.html` | Liste des collectes (PB-11), inscription avec rôle (PB-12), espace organisateur : connexion (PB-19), publication d'une collecte (PB-10), inscrits (PB-14) |
+| Calendrier | `calendrier.html` | Liste des collectes (PB-11), inscription avec rôle (PB-12), espace organisateur : connexion (PB-19), publication d'une collecte (PB-10), inscrits (PB-14), marée mise en avant (PB-17), déclaration d'un ramassage validée par un organisateur et points (PB-15) |
 | Association | `asso.html` | Présentation (PB-05), sensibilisation (PB-18), adhésion (PB-25), dons (PB-26/27) |
 | Forum | `forum.html` | FAQ (PB-21), boîte à idées (PB-22) |
 
