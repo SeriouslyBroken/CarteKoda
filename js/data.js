@@ -63,9 +63,9 @@ const COLLECTES = [
     places: 12,
     inscrits: 12,
     roles: [
-      { nom: "Chef ou cheffe de groupe", places: 2, inscrits: 1 },
+      { nom: "Chef ou cheffe de groupe", places: 2, inscrits: 2 },
       { nom: "Ramasseur ou ramasseuse", places: 8, inscrits: 8 },
-      { nom: "Aide après la collecte", places: 2, inscrits: 3 }
+      { nom: "Aide après la collecte", places: 2, inscrits: 2 }
     ],
     maree: "Marée basse à 15h02 — passage facile à marée descendante",
     materiel: "Gants, sacs et gilets fournis par l'association",
@@ -156,7 +156,7 @@ const SIGNALEMENTS = [
     id: 3,
     lat: 48.3745,
     lng: -4.4188,
-    description: "Déchetsplastiques sur le sable à marée basse, côté est de l'anse.",
+    description: "Déchets plastiques sur le sable à marée basse, côté est de l'anse.",
     date: "2026-11-28",
     statut: "à traiter"
   },
